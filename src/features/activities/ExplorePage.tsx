@@ -8,6 +8,9 @@ import { ItemCard } from './ActivityView'
 import type { PublishedItem } from '@/types/db'
 import { DevelopmentJourney } from '@/features/development/DevelopmentJourney'
 import { useMember } from '@/lib/auth'
+import { weeklyPicks } from '@/lib/recommend'
+import { effectiveStage, stageLabels } from '@/lib/stage'
+import { currentWeek } from '@/features/toolkit/shared'
 
 const filters = [
   { key: 'all', label: 'All' },
@@ -118,6 +121,20 @@ export default function ExplorePage() {
   const programCount = (published.data ?? []).filter((i) => i.program_position !== null).length
   const isProgram = filter === 'program' && !q.trim()
   const completed = progress.data ?? new Map<string, string>()
+  const paused = ctx.profile.content_paused
+  const stage = effectiveStage(ctx.pregnancy)
+  const week = currentWeek(ctx)
+  const picks =
+    filter === 'all' && !q.trim()
+      ? weeklyPicks(published.data ?? [], { completed: new Set(completed.keys()), stage, paused })
+      : []
+  const picksTitle = paused
+    ? 'Picked for you'
+    : week
+      ? `Picked for week ${week.week}`
+      : stage
+        ? `Picked for your ${stageLabels[stage].toLowerCase()}`
+        : 'Picked for you'
 
   return (
     <div>
@@ -145,7 +162,33 @@ export default function ExplorePage() {
         }
       />
 
-      {!ctx.profile.content_paused && (
+      {picks.length > 0 && (
+        <section className="weekly-picks" aria-labelledby="weekly-picks-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">
+                <Icon name="leaf" size={16} />
+                This week
+              </p>
+              <h2 id="weekly-picks-title">{picksTitle}</h2>
+              <p>A fresh set every Monday.</p>
+            </div>
+          </div>
+          <ul className="library-grid">
+            {picks.map((i) => (
+              <ItemCard
+                key={i.id}
+                item={i}
+                to={hrefFor(i)}
+                done={completed.has(i.id)}
+                favorite={favorites.data?.has(i.id)}
+                paused={paused}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+      {!paused && (
         <div className="mb-7">
           <DevelopmentJourney />
         </div>
@@ -176,7 +219,7 @@ export default function ExplorePage() {
           {filter === 'favorites' && 'Tap the bookmark on any activity to keep it here.'}
         </EmptyState>
       ) : isProgram ? (
-        <ProgramList items={list} completed={new Set(completed.keys())} paused={ctx.profile.content_paused} />
+        <ProgramList items={list} completed={new Set(completed.keys())} paused={paused} />
       ) : (
         <ul className="library-grid">
           {list.map((i) => (
@@ -186,7 +229,7 @@ export default function ExplorePage() {
               to={hrefFor(i)}
               done={completed.has(i.id)}
               favorite={favorites.data?.has(i.id)}
-              paused={ctx.profile.content_paused}
+              paused={paused}
             />
           ))}
         </ul>

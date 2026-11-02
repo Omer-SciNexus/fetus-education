@@ -57,6 +57,50 @@ export function recommend(items: PublishedItem[], opts: RecommendOptions): Recom
   return { next, alternative, programComplete }
 }
 
+/** Weeks since the epoch, rolling over on Monday in local time. */
+export function weekIndex(now: Date = new Date()): number {
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000)
+  // 1970-01-01 was a Thursday; shifting by 3 days makes each week start on Monday.
+  return Math.floor((day + 3) / 7)
+}
+
+function rotate<T>(list: T[], by: number): T[] {
+  if (!list.length) return list
+  const k = ((by % list.length) + list.length) % list.length
+  return [...list.slice(k), ...list.slice(0, k)]
+}
+
+/**
+ * "This week" picks for Explore: a set that changes every Monday. Items tagged for
+ * the current stage come first, not-yet-explored items are preferred, and paused
+ * profiles only get neutral, non-health stories and quiet moments.
+ */
+export function weeklyPicks(
+  items: PublishedItem[],
+  opts: Omit<RecommendOptions, 'categories'> & { count?: number },
+  now: Date = new Date(),
+): PublishedItem[] {
+  const count = opts.count ?? 3
+  const pool = items
+    .filter((i) =>
+      opts.paused
+        ? (i.category === 'story' || i.category === 'calm') && !i.version.health_related
+        : suitable(i, opts.stage),
+    )
+    .sort((a, b) => a.slug.localeCompare(b.slug))
+  const stage = opts.paused ? null : opts.stage
+  const shift = weekIndex(now) * count
+  const order = (list: PublishedItem[]) => {
+    const tagged = stage ? list.filter((i) => i.version.stages.includes(stage)) : []
+    const rest = list.filter((i) => !tagged.includes(i))
+    return [...rotate(tagged, shift), ...rotate(rest, shift)]
+  }
+  // Explored items only fill the row once fewer than `count` fresh ones remain.
+  const fresh = pool.filter((i) => !opts.completed.has(i.id))
+  const explored = pool.filter((i) => opts.completed.has(i.id))
+  return [...order(fresh), ...order(explored)].slice(0, count)
+}
+
 /** Picks a stable daily insight card from published education items. */
 export function dailyInsight(items: PublishedItem[], now: Date = new Date()): PublishedItem | null {
   const cards = items.filter((i) => i.kind === 'education').sort((a, b) => a.slug.localeCompare(b.slug))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyInsight, recommend } from '../../src/lib/recommend'
+import { dailyInsight, recommend, weekIndex, weeklyPicks } from '../../src/lib/recommend'
 import type { Category, ContentKind, PublishedItem, Stage } from '../../src/types/db'
 
 function item(id: string, opts: Partial<{ pos: number | null; kind: ContentKind; category: Category; stages: Stage[]; health: boolean }> = {}): PublishedItem {
@@ -60,6 +60,45 @@ describe('recommend', () => {
     const r = recommend(items, { completed: new Set(), stage: 'third', paused: true })
     expect(['story', 'calm']).toContain(r.next?.category)
     expect(r.next?.version.health_related).toBe(false)
+  })
+})
+
+describe('weeklyPicks', () => {
+  const library = Array.from({ length: 12 }, (_, n) => item(`i${String(n).padStart(2, '0')}`))
+  const monday = new Date(2026, 10, 2)
+
+  it('stays the same all week and changes on Monday', () => {
+    const ids = (d: Date) => weeklyPicks(library, { completed: new Set(), stage: null, paused: false }, d).map((i) => i.id)
+    expect(weekIndex(new Date(2026, 10, 8))).toBe(weekIndex(monday))
+    expect(weekIndex(new Date(2026, 10, 9))).toBe(weekIndex(monday) + 1)
+    expect(ids(new Date(2026, 10, 8))).toEqual(ids(monday))
+    expect(ids(new Date(2026, 10, 9))).not.toEqual(ids(monday))
+    expect(ids(monday)).toHaveLength(3)
+  })
+
+  it('puts stage-tagged items first and skips other stages', () => {
+    const items = [...library, item('t1', { stages: ['second'] }), item('t3', { stages: ['third'] })]
+    const picks = weeklyPicks(items, { completed: new Set(), stage: 'second', paused: false }, monday)
+    expect(picks[0].id).toBe('t1')
+    expect(picks.map((i) => i.id)).not.toContain('t3')
+  })
+
+  it('prefers not-yet-explored items', () => {
+    const completed = new Set(library.slice(0, 10).map((i) => i.id))
+    const picks = weeklyPicks(library, { completed, stage: null, paused: false }, monday)
+    expect(picks.filter((i) => !completed.has(i.id))).toHaveLength(2)
+    expect(picks).toHaveLength(3)
+  })
+
+  it('only offers neutral, non-health items when paused', () => {
+    const items = [
+      item('s1', { category: 'story' }),
+      item('c1', { category: 'calm' }),
+      item('v1', { category: 'voice' }),
+      item('h1', { category: 'calm', health: true }),
+    ]
+    const picks = weeklyPicks(items, { completed: new Set(), stage: 'third', paused: true }, monday)
+    expect(picks.map((i) => i.id).sort()).toEqual(['c1', 's1'])
   })
 })
 
