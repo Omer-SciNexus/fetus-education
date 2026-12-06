@@ -6,6 +6,7 @@ import SamplePage, { SampleActivityPage } from '@/features/public/SamplePage'
 import { HelpPage, PrivacyPage, TermsPage, NotFoundPage } from '@/features/public/StaticPages'
 import SignInPage from '@/features/auth/SignInPage'
 import AuthCallbackPage from '@/features/auth/AuthCallbackPage'
+import ResetPasswordPage from '@/features/auth/ResetPasswordPage'
 import OnboardingPage from '@/features/onboarding/OnboardingPage'
 import TodayPage from '@/features/today/TodayPage'
 import ExplorePage from '@/features/activities/ExplorePage'
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { path: '/sample/:slug', element: <SampleActivityPage /> },
           { path: '/sign-in', element: <SignInPage /> },
           { path: '/auth/callback', element: <AuthCallbackPage /> },
+          { path: '/reset-password', element: <ResetPasswordPage /> },
           { path: '/join', element: <JoinPage /> },
           { path: '/privacy', element: <PrivacyPage /> },
           { path: '/terms', element: <TermsPage /> },
