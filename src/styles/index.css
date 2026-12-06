@@ -1418,6 +1418,9 @@ button.menu-row:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
 }
+.weekly-picks {
+  margin-bottom: 40px;
+}
 .activity-card {
   padding: 0;
   overflow: hidden;
