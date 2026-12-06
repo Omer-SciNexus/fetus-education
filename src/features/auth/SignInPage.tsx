@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
-import { supabase, config, isConfigured } from '@/lib/supabase'
+import { supabase, config, isConfigured, isGoogleEnabled } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { consumeNext, peekInviteToken, rememberNext, safeRedirect } from '@/lib/navigation'
 import { Button, Card, Field, Notice, PageHeader, TextInput } from '@/components/ui'
@@ -37,8 +37,10 @@ export default function SignInPage() {
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [devError, setDevError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [resetSent, setResetSent] = useState<string | null>(null)
 
   const nextParam = params.get('next')
   useEffect(() => {
@@ -56,6 +58,15 @@ export default function SignInPage() {
   const google = async () => {
     setBusy(true)
     setError(null)
+    if ((await isGoogleEnabled()) === false) {
+      setBusy(false)
+      setError(
+        config.devLogin
+          ? 'Google sign-in is not set up on this server yet. Use the development sign-in below.'
+          : 'Google sign-in is not available right now. Please try again later.',
+      )
+      return
+    }
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -74,15 +85,33 @@ export default function SignInPage() {
   const devSignIn = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
-    setError(null)
+    setDevError(null)
     let { error: err } = await supabase.auth.signInWithPassword({ email, password })
     if (err && /invalid login credentials/i.test(err.message)) {
       const res = await supabase.auth.signUp({ email, password })
       err = res.error
     }
     setBusy(false)
-    if (err) setError(err.message)
+    if (err && /already registered/i.test(err.message))
+      setDevError('That email already has an account with a different password.')
+    else if (err) setDevError(err.message)
     else if (reauth) navigate(consumeNext() ?? '/today', { replace: true })
+  }
+
+  const forgotPassword = async () => {
+    setDevError(null)
+    setResetSent(null)
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setDevError('Enter your email address above, then choose “Forgot password?”.')
+      return
+    }
+    setBusy(true)
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+    setBusy(false)
+    if (err) setDevError(err.message)
+    else setResetSent(email)
   }
 
   return (
@@ -166,6 +195,24 @@ export default function SignInPage() {
                   />
                 )}
               </Field>
+              <button
+                type="button"
+                className="text-sm font-semibold text-ink-soft underline"
+                onClick={() => void forgotPassword()}
+                disabled={busy}
+              >
+                Forgot password?
+              </button>
+              {resetSent && (
+                <Notice tone="success">
+                  We sent a reset link to {resetSent}. Locally, emails arrive in Mailpit at{' '}
+                  <a className="underline" href="http://127.0.0.1:54324" target="_blank" rel="noreferrer">
+                    127.0.0.1:54324
+                  </a>
+                  .
+                </Notice>
+              )}
+              {devError && <Notice tone="error">{devError}</Notice>}
               <Button type="submit" loading={busy} full>
                 Sign in (dev)
               </Button>
