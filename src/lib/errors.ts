@@ -22,7 +22,8 @@ const messages: Record<string, string> = {
   file_too_large: 'This recording is larger than 2 MB. Try a shorter recording.',
   unsupported_audio: 'This browser recorded audio in a format we cannot store.',
   upload_in_progress: 'Another recording is still uploading. Finish or discard it first.',
-  recording_limit: 'Your family has reached the pilot limit of 10 recordings. Delete one to record another.',
+  recording_limit:
+    'Your family has reached its limit of saved recordings. Delete one to record another. The Family page shows how many you have.',
   storage_limit: 'Your family has reached its recording storage limit.',
   reservation_failed: 'That save attempt can no longer be used. Please save again.',
   reservation_invalid: 'That upload can no longer be completed. Please try again.',

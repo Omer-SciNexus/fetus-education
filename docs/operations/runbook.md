@@ -37,7 +37,7 @@ Free projects may only offer IPv6 direct connections. If the direct URL fails, u
 To pause new uploads quickly, set the reservation limit to zero:
 
 ```sql
-update private.limits set value = 0 where key = 'max_recordings_per_family';  -- restore to 10 later
+update private.limits set value = 0 where key = 'max_recordings_per_family';  -- restore to 25 later
 ```
 
 ## Backups

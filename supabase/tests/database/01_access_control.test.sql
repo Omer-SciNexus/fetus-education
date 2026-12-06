@@ -165,7 +165,7 @@ reset role;
 insert into public.recordings (family_id, author_id, object_key, idempotency_key, mime, reserved_bytes, actual_bytes, state, expires_at)
 select tests.val('family')::uuid, (select id from tests.who where name = 'owner'),
        'fill/' || g, gen_random_uuid(), 'audio/webm', 1000, 1000, 'active', now()
-from generate_series(1, 9) g;
+from generate_series(1, private.limit_value('max_recordings_per_family') - 1) g;
 select tests.become('owner');
 select throws_ok($$ select * from public.reserve_recording_upload(gen_random_uuid(), 'audio/webm', 1000, 1, '', '', 'private', null) $$,
                  'P0001', 'recording_limit', 'the family recording count limit is enforced server-side');

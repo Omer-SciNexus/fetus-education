@@ -78,5 +78,7 @@ See [docs/decisions/](docs/decisions/). In short:
   type limits, and server-side finalisation replace the plan's proxying Edge Function
   ([ADR 0001](docs/decisions/0001-recording-upload-path.md)).
 - `media_assets` and `upload_reservations` are merged into one `recordings` table.
+- Families can keep **25 recordings** instead of the plan's 10, so a daily recorded conversation lasts
+  longer. The 20 MB per-family byte cap is unchanged, so the 500 MB storage forecast still holds.
 - The single 14-activity program uses `content_items.program_position` instead of separate
   `programs`/`program_activities` tables.
