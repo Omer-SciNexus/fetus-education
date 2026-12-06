@@ -15,5 +15,8 @@ backups/
 *.lbbackup
 .video-tools/
 .video-render/
+# Original illustrations and their generation prompts (154 MB). The app uses the
+# compressed copies in public/editorial-assets/.
+art-inbox/
 # Duplicate of visual-pack/ (extracted copy is committed).
 LITTLE_BLOOM_VISUAL_PACK_24_IMAGES.zip
