@@ -75,7 +75,7 @@ describe('audio helpers', () => {
 describe('errors', () => {
   it('maps backend codes to friendly messages', () => {
     expect(errorCode({ message: 'recording_limit' })).toBe('recording_limit')
-    expect(errorMessage({ message: 'recording_limit' })).toMatch(/10 recordings/)
+    expect(errorMessage({ message: 'recording_limit' })).toMatch(/limit of saved recordings/)
     expect(errorCode({ message: 'some internal detail' })).toBeNull()
     expect(errorMessage({ message: 'some internal detail' })).toMatch(/Something went wrong/)
     expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/connection/)
