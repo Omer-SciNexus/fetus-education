@@ -51,6 +51,21 @@ export function HelpPage() {
         <li>Please play back any recording you especially want to keep, and download a copy from Settings → Privacy.</li>
       </ul>
 
+      <h2>Add Little Bloom to your home screen</h2>
+      <ul>
+        <li>
+          <strong>iPhone or iPad (Safari):</strong> tap the Share button, then <strong>Add to Home Screen</strong>.
+        </li>
+        <li>
+          <strong>Android (Chrome):</strong> tap the ⋮ menu, then <strong>Add to Home screen</strong> or{' '}
+          <strong>Install app</strong>.
+        </li>
+        <li>
+          It then opens like an app, even without a connection. Your activities and memories still need a
+          connection to load.
+        </li>
+      </ul>
+
       <h2>Partners</h2>
       <ul>
         <li>The account owner creates an invitation link in Family and sends it to their partner themselves.</li>

@@ -9,7 +9,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { Link, type LinkProps } from 'react-router'
-import { errorMessage } from '@/lib/errors'
+import { errorMessage, isConnectionError } from '@/lib/errors'
 import { Artwork } from './Artwork'
 import { Icon, type IconName } from './Icon'
 
@@ -286,15 +286,16 @@ export function LoadingState({ label = 'Loading…' }: { label?: string }) {
 export function ErrorState({
   error,
   onRetry,
-  title = 'Something went wrong',
+  title,
 }: {
   error: unknown
   onRetry?: () => void
   title?: string
 }) {
+  const heading = title ?? (isConnectionError(error) ? 'No connection' : 'Something went wrong')
   return (
     <div className="py-6">
-      <Notice tone="error" title={title}>
+      <Notice tone="error" title={heading}>
         <p>{errorMessage(error)}</p>
         {onRetry && (
           <Button variant="secondary" className="mt-3" onClick={onRetry}>
