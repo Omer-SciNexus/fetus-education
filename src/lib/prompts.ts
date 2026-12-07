@@ -41,6 +41,36 @@ export function dailyPrompt(now: Date = new Date()): string {
   return talkPrompts[day % talkPrompts.length]
 }
 
+/** Saturday's memory prompts on Today: a short written note. */
+export const notePrompts = [
+  'Write down one thing you would like to remember about this week.',
+  'Describe a small moment today that you would like to keep.',
+  'Write a few lines to your little one about where you live.',
+  'What made you laugh this week?',
+  'Write about someone who has been kind to you lately.',
+  'Note a song, book or show you have enjoyed this week.',
+  'Describe the weather this week, and what you did in it.',
+  'Write about a meal you enjoyed recently, and who you shared it with.',
+  'What is one hope you have for the months ahead?',
+  'Write a short letter to your little one, starting with “Today…”.',
+  'Describe a place you went this week, however ordinary.',
+  'What is something you are proud of this week, big or small?',
+] as const
+
+/** The same idea with no pregnancy or baby wording, for when pregnancy content is paused. */
+export const gentleNotePrompts = [
+  'Write down one thing you would like to remember about this week.',
+  'Describe a small moment today that you would like to keep.',
+  'What made you smile this week, even briefly?',
+  'Write about someone who has been kind to you lately.',
+  'Note a song, book or show that kept you company this week.',
+  'Describe the weather this week, and how it felt.',
+  'Write about a meal you enjoyed recently.',
+  'Describe a place where you feel calm.',
+  'What is one small thing you are looking forward to?',
+  'Write a few lines about how you are, just for yourself.',
+] as const
+
 export interface Lullaby {
   slug: string
   title: string
