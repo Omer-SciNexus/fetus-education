@@ -53,10 +53,24 @@ export function errorCode(error: unknown): string | null {
   return code in messages ? code : null
 }
 
+// How browsers word a failed network request: Chrome, Firefox, Safari, React Native/undici.
+const CONNECTION_FAILURE = /failed to fetch|networkerror|load failed|network request failed|fetch failed/i
+
+/**
+ * True when a request never reached the server. Covers a thrown TypeError from fetch, and
+ * the plain `{ message: "TypeError: Failed to fetch" }` object supabase-js returns instead
+ * of throwing.
+ */
+export function isConnectionError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const msg = (error as { message?: unknown }).message
+  return typeof msg === 'string' && CONNECTION_FAILURE.test(msg)
+}
+
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   const code = errorCode(error)
   if (code) return messages[code]
-  if (error instanceof TypeError && /fetch/i.test(error.message)) {
+  if (isConnectionError(error)) {
     return 'We could not reach Little Bloom. Check your connection and try again.'
   }
   return fallback
