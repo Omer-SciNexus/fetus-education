@@ -80,6 +80,18 @@ describe('errors', () => {
     expect(errorMessage({ message: 'some internal detail' })).toMatch(/Something went wrong/)
     expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/connection/)
   })
+
+  it('recognises offline errors that supabase-js returns as plain objects', () => {
+    // supabase-js resolves with this shape instead of throwing when the network is down.
+    expect(errorMessage({ message: 'TypeError: Failed to fetch', details: '', hint: '', code: '' })).toMatch(
+      /connection/,
+    )
+    expect(errorMessage({ message: 'TypeError: Load failed' })).toMatch(/connection/) // Safari
+    expect(errorMessage({ message: 'TypeError: NetworkError when attempting to fetch resource.' })).toMatch(
+      /connection/,
+    ) // Firefox
+    expect(errorMessage({ message: 'permission denied for table memories' })).toMatch(/Something went wrong/)
+  })
 })
 
 describe('format', () => {
