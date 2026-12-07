@@ -4,8 +4,11 @@ import { RouterProvider } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from '@/lib/auth'
 import { router } from '@/app/router'
+import { registerServiceWorker } from '@/pwa/register'
 import { isConnectionError } from '@/lib/errors'
 import '@/styles/index.css'
+
+registerServiceWorker()
 
 const queryClient = new QueryClient({
   defaultOptions: {
