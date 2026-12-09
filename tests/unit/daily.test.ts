@@ -1,6 +1,13 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { countThisWeek, dailyMoment, startOfWeek, weekday, type DailyMomentInput } from '../../src/lib/daily'
+import {
+  countThisWeek,
+  dailyMoment,
+  startOfWeek,
+  weekday,
+  weekRhythm,
+  type DailyMomentInput,
+} from '../../src/lib/daily'
 import { isGentleArt } from '../../src/components/Artwork'
 import { gentleNotePrompts, notePrompts } from '../../src/lib/prompts'
 import type { Category, ContentKind, PublishedItem } from '../../src/types/db'
@@ -144,6 +151,43 @@ describe('dailyMoment', () => {
         expect(existsSync(`public/editorial-assets/${name}.webp`), name).toBe(true)
       }
     }
+  })
+})
+
+describe('weekRhythm', () => {
+  const at = (d: Date) => d.toISOString()
+
+  it('marks the days this week with a moment, once each, Monday to Sunday', () => {
+    const thursday = day(3, 18)
+    const r = weekRhythm(
+      [
+        at(new Date(2026, 11, 7, 0, 10)), // Monday, just after midnight
+        at(new Date(2026, 11, 9, 8)), // Wednesday morning…
+        at(new Date(2026, 11, 9, 21)), // …and evening: still one day
+        at(new Date(2026, 11, 6, 23, 50)), // last Sunday: not this week
+        at(new Date(2026, 11, 14, 9)), // next Monday: not this week
+      ],
+      thursday,
+    )
+    expect(r.days.map((d) => d.letter).join('')).toBe('MTWTFSS')
+    expect(r.days.map((d) => d.active)).toEqual([true, false, true, false, false, false, false])
+    expect(r.count).toBe(2)
+    expect(r.message).toBe('Little moments on 2 days this week')
+    expect(r.days.findIndex((d) => d.isToday)).toBe(3)
+    expect(r.days.map((d) => d.future)).toEqual([false, false, false, false, true, true, true])
+  })
+
+  it('uses gentle wording with no streak or target', () => {
+    expect(weekRhythm([], day(0)).message).toBe('A new week. Any small moment counts.')
+    expect(weekRhythm([], day(5)).message).toBe('Any small moment counts, whenever it suits you.')
+    expect(weekRhythm([at(day(2))], day(5)).message).toBe('Little moments on 1 day this week')
+    for (const d of week) expect(weekRhythm([], d).message).not.toMatch(/streak|missed|again|behind/i)
+  })
+
+  it('starts again every Monday', () => {
+    const sundayMoment = at(day(6, 9))
+    expect(weekRhythm([sundayMoment], day(6, 20)).count).toBe(1)
+    expect(weekRhythm([sundayMoment], new Date(2026, 11, 14, 8)).count).toBe(0)
   })
 })
 

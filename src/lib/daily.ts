@@ -51,6 +51,8 @@ const fallbacks: Record<MomentKind, MomentKind[]> = {
   lookback: ['note'],
 }
 
+const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 /** 0 = Monday … 6 = Sunday, in local time. */
 export function weekday(now: Date = new Date()): number {
   return (now.getDay() + 6) % 7
@@ -67,6 +69,55 @@ export function startOfWeek(now: Date = new Date()): Date {
 export function countThisWeek(memories: Pick<Memory, 'state' | 'created_at'>[], now: Date = new Date()): number {
   const since = startOfWeek(now).getTime()
   return memories.filter((m) => m.state === 'active' && new Date(m.created_at).getTime() >= since).length
+}
+
+export interface RhythmDay {
+  /** "M", "T", … for the dot label. */
+  letter: string
+  name: string
+  /** At least one small moment on this day. */
+  active: boolean
+  isToday: boolean
+  future: boolean
+}
+
+export interface WeekRhythm {
+  days: RhythmDay[]
+  /** Days this week with at least one moment. Never a streak: missing a day costs nothing. */
+  count: number
+  message: string
+}
+
+/**
+ * Which days this week (Monday to Sunday, local time) had a small moment: an activity marked
+ * done or a memory saved. Resets every Monday; there is no streak to break.
+ */
+export function weekRhythm(timestamps: string[], now: Date = new Date()): WeekRhythm {
+  const start = startOfWeek(now)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 7)
+  const active = new Set<number>()
+  for (const ts of timestamps) {
+    const at = new Date(ts)
+    if (at >= start && at < end) active.add(weekday(at))
+  }
+  const today = weekday(now)
+  const days = dayNames.map((name, i) => ({
+    letter: name[0],
+    name,
+    active: active.has(i),
+    isToday: i === today,
+    future: i > today,
+  }))
+  const count = active.size
+  return { days, count, message: rhythmMessage(count, today) }
+}
+
+function rhythmMessage(count: number, today: number): string {
+  if (count === 0) {
+    return today === 0 ? 'A new week. Any small moment counts.' : 'Any small moment counts, whenever it suits you.'
+  }
+  return `Little moments on ${count} ${count === 1 ? 'day' : 'days'} this week`
 }
 
 function dayNumber(now: Date) {
@@ -244,8 +295,6 @@ function build(kind: MomentKind, input: DailyMomentInput, now: Date): Draft | nu
     }
   }
 }
-
-const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 /** Today's moment. Stable for the whole local day; different on each day of the week. */
 export function dailyMoment(input: DailyMomentInput, now: Date = new Date()): DailyMoment {

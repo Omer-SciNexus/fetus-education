@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 import { useMember } from '@/lib/auth'
 import { useMemories, useProgress, usePublished } from '@/lib/queries'
 import { recommend } from '@/lib/recommend'
-import { countThisWeek, dailyMoment } from '@/lib/daily'
+import { countThisWeek, dailyMoment, weekRhythm } from '@/lib/daily'
+import { WeekRhythm } from './WeekRhythm'
 import { effectiveStage } from '@/lib/stage'
 import { Badge, ButtonLink, Card, ErrorState, LoadingState, PageHeader } from '@/components/ui'
 import { Artwork, contentArt } from '@/components/Artwork'
@@ -45,7 +46,7 @@ function Tile({
 }
 
 export default function TodayPage() {
-  const { ctx } = useMember()
+  const { ctx, userId } = useMember()
   const published = usePublished()
   const progress = useProgress()
   // Only Sunday's look-back uses this, so Today never waits for it.
@@ -79,6 +80,13 @@ export default function TodayPage() {
     littleOne: littleOne(ctx),
   })
   const prompt = dailyPrompt()
+  // Only the viewer's own moments: a partner's shared memories are theirs, not yours.
+  const rhythm = memories.data
+    ? weekRhythm([
+        ...progress.data.values(),
+        ...memories.data.filter((m) => m.author_id === userId).map((m) => m.created_at),
+      ])
+    : null
 
   return (
     <div>
@@ -87,8 +95,13 @@ export default function TodayPage() {
         subtitle={paused ? 'Here when you want it.' : 'Connection today, a brighter tomorrow.'}
       />
       {week && (
-        <div className="mb-6">
+        <div className="mb-4">
           <WeekStrip week={week} />
+        </div>
+      )}
+      {rhythm && (
+        <div className="mb-6">
+          <WeekRhythm rhythm={rhythm} />
         </div>
       )}
       <div className="today-grid">
