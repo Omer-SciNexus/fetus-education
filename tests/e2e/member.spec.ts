@@ -9,6 +9,7 @@ test('owner: sign in -> onboarding -> activity -> text memory', async ({ page })
 
   await expect(page).toHaveURL(/\/today/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sam')
+  await expect(page.locator('.week-rhythm h2')).toHaveText(/Any small moment counts/)
   await page.getByRole('link', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Mark as done' }).click()
   await expect(page.getByText(/You completed this on/)).toBeVisible()
@@ -25,6 +26,11 @@ test('owner: sign in -> onboarding -> activity -> text memory', async ({ page })
 
   await page.goto('/memories')
   await expect(page.getByRole('link', { name: 'First hello' })).toBeVisible()
+
+  // An activity and a memory on the same day count as one day, with today's dot filled.
+  await page.goto('/today')
+  await expect(page.locator('.week-rhythm h2')).toHaveText('Little moments on 1 day this week')
+  await expect(page.locator('.week-rhythm-days li.today.active')).toHaveCount(1)
 })
 
 test('non-admitted users see a clear message', async ({ page }) => {

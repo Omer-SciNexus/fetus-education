@@ -25,6 +25,12 @@ test('owner: due date from last period, week guide, family plan and keepsake boo
   await page.goto('/today')
   await expect(page.getByRole('link', { name: /Around week 24/ })).toBeVisible()
   await expect(page.getByText('Today’s little conversation')).toBeVisible()
+  // Today's moment changes with the day of the week.
+  const weekdayName = new Date().toLocaleDateString('en-GB', { weekday: 'long' })
+  await expect(page.locator('#todays-moment .eyebrow')).toHaveText(new RegExp(`^${weekdayName} · `))
+  await page.locator('#todays-moment').getByRole('link').last().click()
+  await expect(page).not.toHaveURL(/\/today$/)
+  await page.goto('/today')
 
   await page.getByRole('link', { name: /Around week 24/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Week by week')

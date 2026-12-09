@@ -46,6 +46,64 @@
   flex: none;
 }
 
+/* ------------------------------------------------------------ week rhythm (Today) */
+.week-rhythm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+.week-rhythm-text {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.week-rhythm-text h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.week-rhythm-text p {
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+.week-rhythm-days {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.week-rhythm-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-ink-soft);
+}
+.week-rhythm-days .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-sage-200);
+  background: transparent;
+}
+.week-rhythm-days li.active .dot {
+  border-color: var(--color-sage-600);
+  background: var(--color-sage-600);
+}
+.week-rhythm-days li.today .letter {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.week-rhythm-days li.today .dot {
+  box-shadow: 0 0 0 3px var(--color-sage-100);
+}
+
 /* ------------------------------------------------------------ shared */
 .toolkit-note {
   display: flex;

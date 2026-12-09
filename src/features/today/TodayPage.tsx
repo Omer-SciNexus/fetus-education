@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { useMember } from '@/lib/auth'
-import { useProgress, usePublished } from '@/lib/queries'
-import { dailyInsight, recommend } from '@/lib/recommend'
+import { useMemories, useProgress, usePublished } from '@/lib/queries'
+import { recommend } from '@/lib/recommend'
+import { countThisWeek, dailyMoment, weekRhythm } from '@/lib/daily'
+import { WeekRhythm } from './WeekRhythm'
 import { effectiveStage } from '@/lib/stage'
 import { Badge, ButtonLink, Card, ErrorState, LoadingState, PageHeader } from '@/components/ui'
 import { Artwork, contentArt } from '@/components/Artwork'
@@ -44,9 +46,11 @@ function Tile({
 }
 
 export default function TodayPage() {
-  const { ctx } = useMember()
+  const { ctx, userId } = useMember()
   const published = usePublished()
   const progress = useProgress()
+  // Only Sunday's look-back uses this, so Today never waits for it.
+  const memories = useMemories()
 
   if (published.isPending || progress.isPending) return <LoadingState />
   if (published.isError)
@@ -62,12 +66,27 @@ export default function TodayPage() {
     paused,
     categories: ctx.profile.preferences.categories,
   })
-  const insight = paused ? null : dailyInsight(items)
   const program = items.filter((i) => i.program_position !== null)
   const doneCount = program.filter((i) => completed.has(i.id)).length
   const name = ctx.profile.display_name
   const week = currentWeek(ctx)
+  const moment = dailyMoment({
+    items,
+    completed,
+    week,
+    paused,
+    together: ctx.profile.preferences.use_mode === 'shared',
+    memoriesThisWeek: memories.data ? countThisWeek(memories.data) : null,
+    littleOne: littleOne(ctx),
+  })
   const prompt = dailyPrompt()
+  // Only the viewer's own moments: a partner's shared memories are theirs, not yours.
+  const rhythm = memories.data
+    ? weekRhythm([
+        ...progress.data.values(),
+        ...memories.data.filter((m) => m.author_id === userId).map((m) => m.created_at),
+      ])
+    : null
 
   return (
     <div>
@@ -76,8 +95,13 @@ export default function TodayPage() {
         subtitle={paused ? 'Here when you want it.' : 'Connection today, a brighter tomorrow.'}
       />
       {week && (
-        <div className="mb-6">
+        <div className="mb-4">
           <WeekStrip week={week} />
+        </div>
+      )}
+      {rhythm && (
+        <div className="mb-6">
+          <WeekRhythm rhythm={rhythm} />
         </div>
       )}
       <div className="today-grid">
@@ -148,38 +172,24 @@ export default function TodayPage() {
         </div>
 
         <aside className="dashboard-side">
-          {insight ? (
-            <Card className="insight-card">
-              <div>
-                <p className="eyebrow">This week</p>
-                <h2>
-                  <Link to={`/learn/${insight.slug}`}>{insight.version.title}</Link>
-                </h2>
-                <p>{insight.version.summary}</p>
-                {insight.version.is_placeholder && (
-                  <div className="mt-3">
-                    <Badge tone="warn">Placeholder</Badge>
-                  </div>
-                )}
-                <ButtonLink to={`/learn/${insight.slug}`} variant="secondary">
-                  Read more <Icon name="arrow" size={16} />
-                </ButtonLink>
-              </div>
-              <Artwork name={contentArt(insight)} />
-            </Card>
-          ) : (
-            <Card className="insight-card">
-              <div>
-                <p className="eyebrow">A little insight</p>
-                <h2>Your space, your pace</h2>
-                <p>Pregnancy content is paused. Stories, quiet pauses and your memories are still here.</p>
-                <ButtonLink to="/settings" variant="secondary">
-                  Your space <Icon name="arrow" size={16} />
-                </ButtonLink>
-              </div>
-              <Artwork name="today-your-space" />
-            </Card>
-          )}
+          <Card className="insight-card" id="todays-moment">
+            <div>
+              <p className="eyebrow">{moment.eyebrow}</p>
+              <h2>
+                <Link to={moment.to}>{moment.title}</Link>
+              </h2>
+              <p>{moment.text}</p>
+              {moment.placeholder && (
+                <div className="mt-3">
+                  <Badge tone="warn">Placeholder</Badge>
+                </div>
+              )}
+              <ButtonLink to={moment.to} variant="secondary">
+                {moment.cta} <Icon name="arrow" size={16} />
+              </ButtonLink>
+            </div>
+            <Artwork name={moment.art} />
+          </Card>
           <Card className="today-talk">
             <p className="eyebrow">Today’s little conversation</p>
             <h2>{prompt}</h2>
