@@ -89,6 +89,8 @@ export default function PlanPage() {
   const [share, setShare] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<PlanItem | null>(null)
+  // Ticks waiting for the server, keyed by item id, so the checkbox follows the tap at once.
+  const [ticking, setTicking] = useState<Record<string, boolean>>({})
 
   const refresh = () => qc.invalidateQueries({ queryKey: keys.plan })
   // `patch` updates the cached list straight away so ticks and hearts feel instant;
@@ -226,12 +228,18 @@ export default function PlanPage() {
                     <input
                       type="checkbox"
                       className="plan-check"
-                      checked={item.done}
+                      checked={ticking[item.id] ?? item.done}
                       aria-label={`${item.label}: ${list === 'bag' ? 'packed' : 'answered'}`}
                       onChange={(e) => {
                         const done = e.target.checked
+                        // Show the tick in this same render; the cache patch below waits for any
+                        // in-flight refresh to be cancelled first, which made the box flicker.
+                        setTicking((cur) => ({ ...cur, [item.id]: done }))
                         run.mutate({
-                          fn: () => setPlanItemDone(item.id, done),
+                          fn: () =>
+                            setPlanItemDone(item.id, done).finally(() =>
+                              setTicking(({ [item.id]: _, ...rest }) => rest),
+                            ),
                           patch: patchItem(item.id, (i) => ({ ...i, done })),
                         })
                       }}
