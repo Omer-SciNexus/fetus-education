@@ -48,6 +48,11 @@ const gentleArt = new Set([
   'the-moon-and-the-kettle', 'story-garden', 'voice-memory', 'evening', 'journal', 'botanical',
 ])
 
+/** True for illustrations with no bump, baby or baby items, the only ones shown while paused. */
+export function isGentleArt(name: string) {
+  return gentleArt.has(name)
+}
+
 export function contentArt(item: { slug: string; category: Category | string }, paused = false) {
   const name = reusedArt[item.slug] ?? (ownArt.has(item.slug) ? item.slug : categoryArt(item.category))
   if (!paused || gentleArt.has(name)) return name

@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useMember } from '@/lib/auth'
 import { dailyPrompt, lullabies, talkPrompts } from '@/lib/prompts'
 import { ButtonLink, Card, PageHeader } from '@/components/ui'
@@ -15,6 +16,12 @@ export default function TalkPage() {
   const { ctx } = useMember()
   const today = dailyPrompt()
   const who = littleOne(ctx)
+  const { hash } = useLocation()
+
+  // Today's "A song to sing" links to /talk#songs; in-app navigation doesn't scroll by itself.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
 
   return (
     <div className="form-page mx-auto space-y-5">
