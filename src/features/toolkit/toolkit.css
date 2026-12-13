@@ -46,6 +46,40 @@
   flex: none;
 }
 
+/* ------------------------------------------------------------ due date card (Today) */
+.due-card {
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--color-sage-100);
+  background: var(--color-sage-50);
+  color: var(--color-ink);
+}
+.due-card .eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-sage-700);
+}
+.due-card h2 {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.due-card > p {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--color-ink-soft);
+}
+.due-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.due-card .due-card-break {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
 /* ------------------------------------------------------------ week rhythm (Today) */
 .week-rhythm {
   display: flex;

@@ -117,3 +117,24 @@ test('pausing pregnancy content hides the week guide', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Our memories' })).toBeVisible()
   await expect(page.locator('.keepsake-chapter-title').first()).not.toContainText('week')
 })
+
+test('from the due date, Today offers a neutral card instead of the week strip', async ({ page }) => {
+  const email = uniqueEmail('toolkit-due')
+  await admit(email)
+  await devSignIn(page, email)
+  await completeOnboarding(page, 'Sky')
+
+  await page.goto('/settings/preferences')
+  await page.getByLabel('Estimated due date').fill(isoDaysFromToday(-3))
+  await page.getByRole('button', { name: 'Save details' }).click()
+  await expect(page.getByText('Pregnancy details saved.')).toBeVisible()
+
+  await page.goto('/today')
+  await expect(page.getByRole('heading', { name: 'However things are going, this is still your space.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Around week/ })).toHaveCount(0)
+  await expect(page.getByText(/congratulations|has arrived|been born/i)).toHaveCount(0)
+  await expect(page.locator('.due-card').getByRole('link', { name: /Pause pregnancy content/ })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Write a letter to your little one' }).click()
+  await expect(page.getByLabel('Title (optional)')).toHaveValue('A letter to your little one')
+})
