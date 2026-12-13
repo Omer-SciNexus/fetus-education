@@ -190,21 +190,24 @@ export default function TodayPage() {
             </div>
             <Artwork name={moment.art} />
           </Card>
-          <Card className="today-talk">
-            <p className="eyebrow">Today’s little conversation</p>
-            <h2>{prompt}</h2>
-            <p className="text-sm text-ink-soft">
-              Say it to {littleOne(ctx)} in your everyday voice. A minute is plenty, and skipping is fine.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink to={recordPromptLink(prompt)} variant="secondary">
-                <Icon name="mic" size={16} /> Record it
-              </ButtonLink>
-              <Link to="/talk" className="text-link self-center">
-                More ideas <Icon name="arrow" size={14} />
-              </Link>
-            </div>
-          </Card>
+          {/* Talking to the baby is pregnancy content: hidden while paused, like the week guide. */}
+          {!paused && (
+            <Card className="today-talk">
+              <p className="eyebrow">Today’s little conversation</p>
+              <h2>{prompt}</h2>
+              <p className="text-sm text-ink-soft">
+                Say it to {littleOne(ctx)} in your everyday voice. A minute is plenty, and skipping is fine.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <ButtonLink to={recordPromptLink(prompt)} variant="secondary">
+                  <Icon name="mic" size={16} /> Record it
+                </ButtonLink>
+                <Link to="/talk" className="text-link self-center">
+                  More ideas <Icon name="arrow" size={14} />
+                </Link>
+              </div>
+            </Card>
+          )}
           <Card className="privacy-note">
             <span className="icon-tile">
               <Icon name="lock" size={20} />

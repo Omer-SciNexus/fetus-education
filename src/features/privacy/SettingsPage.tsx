@@ -86,15 +86,22 @@ export default function SettingsPage() {
         <h2>Your toolkit</h2>
         <div className="settings-list">
           {!ctx.profile.content_paused && (
-            <MenuRow
-              icon="calendar"
-              tone="peach"
-              title="Week by week"
-              description="What typically happens around each week."
-              to="/weeks"
-            />
+            <>
+              <MenuRow
+                icon="calendar"
+                tone="peach"
+                title="Week by week"
+                description="What typically happens around each week."
+                to="/weeks"
+              />
+              <MenuRow
+                icon="chat"
+                title="Little conversations"
+                description="A daily idea for talking to your little one."
+                to="/talk"
+              />
+            </>
           )}
-          <MenuRow icon="chat" title="Little conversations" description="A daily idea for talking to your little one." to="/talk" />
           <MenuRow icon="wind" title="Breathe" description="A slow breathing pacer, just for you." to="/breathe" />
           <MenuRow
             icon="bag"

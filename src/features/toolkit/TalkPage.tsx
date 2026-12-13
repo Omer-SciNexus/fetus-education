@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useMember } from '@/lib/auth'
 import { dailyPrompt, lullabies, talkPrompts } from '@/lib/prompts'
-import { ButtonLink, Card, PageHeader } from '@/components/ui'
+import { ButtonLink, Card, Notice, PageHeader } from '@/components/ui'
 import { Artwork } from '@/components/Artwork'
 import { Icon } from '@/components/Icon'
 import { BackToSpace, littleOne } from './shared'
@@ -22,6 +22,24 @@ export default function TalkPage() {
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash])
+
+  // Talking and singing to the baby is pregnancy content: hidden while paused, like the
+  // week guide. Someone arriving from a bookmark or an old link sees why.
+  if (ctx.profile.content_paused) {
+    return (
+      <div className="form-page mx-auto space-y-5">
+        <BackToSpace />
+        <PageHeader title="Little conversations" />
+        <Notice tone="info" title="Pregnancy content is paused">
+          Little conversations are hidden while pregnancy content is paused. Your memories and quiet moments are still
+          here.{' '}
+          <Link className="underline" to="/settings">
+            Change in Your space
+          </Link>
+        </Notice>
+      </div>
+    )
+  }
 
   return (
     <div className="form-page mx-auto space-y-5">
