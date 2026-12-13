@@ -67,7 +67,11 @@ test('owner: due date from last period, week guide, family plan and keepsake boo
 
   await page.goto('/memories/book')
   await expect(page.getByRole('heading', { name: 'For Peanut' })).toBeVisible()
-  await expect(page.getByText('Told Peanut about the rain today.')).toBeVisible()
+  await expect(page.getByText('Kept by Kim')).toBeVisible()
+  // Saved today, about 24 weeks along: the memory sits in that week's chapter.
+  const chapter = page.locator('.keepsake-chapter', { has: page.getByRole('heading', { name: 'Around week 24' }) })
+  await expect(chapter.getByText('Told Peanut about the rain today.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'A page for your own words' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible()
 })
 
@@ -103,4 +107,13 @@ test('pausing pregnancy content hides the week guide', async ({ page }) => {
   await page.goto('/talk')
   await expect(page.getByText('Little conversations are hidden while pregnancy content is paused.')).toBeVisible()
   await expect(page.getByRole('link', { name: /Record it/ })).toHaveCount(0)
+
+  // The keepsake book stops addressing the baby and groups by month, not by week.
+  await page.goto('/memories/new')
+  await page.getByLabel('Your memory').fill('A quiet evening at home.')
+  await page.getByRole('button', { name: 'Save memory' }).click()
+  await expect(page.getByText('Saved.')).toBeVisible()
+  await page.goto('/memories/book')
+  await expect(page.getByRole('heading', { name: 'Our memories' })).toBeVisible()
+  await expect(page.locator('.keepsake-chapter-title').first()).not.toContainText('week')
 })
