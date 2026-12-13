@@ -17,6 +17,7 @@
     "db:test": "supabase test db",
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "icons": "node scripts/make-icons.mjs",
+    "content:scripts": "node scripts/export-recording-scripts.mjs",
     "ops:backup": "node scripts/backup.mjs",
     "ops:decrypt": "node scripts/decrypt-backup.mjs",
     "ops:cleanup-uploads": "node scripts/cleanup-uploads.mjs"
