@@ -26,6 +26,8 @@ export interface Profile {
   preferences: Preferences
   content_paused: boolean
   onboarded_at: string | null
+  /** When this member last opened Memories (server time). Drives "new from your partner". */
+  memories_seen_at: string
 }
 
 export interface MyContext {
@@ -115,6 +117,8 @@ export interface Memory {
   state: 'active' | 'deleting'
   created_at: string
   updated_at: string
+  /** When the memory last became shared; null while private. Set by the database only. */
+  shared_at: string | null
 }
 
 export interface Recording {

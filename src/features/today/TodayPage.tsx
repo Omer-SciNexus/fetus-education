@@ -4,6 +4,7 @@ import { useMemories, useProgress, usePublished } from '@/lib/queries'
 import { recommend } from '@/lib/recommend'
 import { countThisWeek, dailyMoment, weekRhythm } from '@/lib/daily'
 import { WeekRhythm } from './WeekRhythm'
+import { newFromPartner, newFromPartnerLabel } from '@/lib/partnerNews'
 import { effectiveStage } from '@/lib/stage'
 import { Badge, ButtonLink, Card, ErrorState, LoadingState, PageHeader } from '@/components/ui'
 import { Artwork, contentArt } from '@/components/Artwork'
@@ -80,6 +81,9 @@ export default function TodayPage() {
     littleOne: littleOne(ctx),
   })
   const prompt = dailyPrompt()
+  const partnerNews = memories.data
+    ? newFromPartner(memories.data, userId, ctx.profile.memories_seen_at).size
+    : 0
   // Only the viewer's own moments: a partner's shared memories are theirs, not yours.
   const rhythm = memories.data
     ? weekRhythm([
@@ -249,7 +253,7 @@ export default function TodayPage() {
             tone="sage"
             image="today-saved"
             title="Your saved moments"
-            text="A collection of what matters most."
+            text={partnerNews ? `${newFromPartnerLabel(partnerNews)}.` : 'A collection of what matters most.'}
           />
         </section>
       </div>
