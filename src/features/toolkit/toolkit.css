@@ -383,6 +383,36 @@
 .keepsake-cover p:last-child {
   color: var(--color-ink-soft);
 }
+.keepsake-leaf {
+  color: var(--color-sage-600);
+  margin-inline: auto;
+}
+.keepsake-keeper {
+  font-style: italic;
+  color: var(--color-ink);
+}
+.keepsake-chapter + .keepsake-chapter,
+.keepsake-notes {
+  margin-top: 36px;
+}
+.keepsake-chapter-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-sage-700);
+  break-after: avoid;
+}
+.keepsake-chapter-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
 .keepsake-entries {
   display: grid;
   gap: 28px;
@@ -390,14 +420,28 @@
 .keepsake-entries li {
   break-inside: avoid;
 }
+.keepsake-entries h4 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 2px 0 6px;
+}
+.keepsake-notes p {
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+.keepsake-lines {
+  display: grid;
+  gap: 34px;
+  margin-top: 30px;
+}
+.keepsake-lines span {
+  display: block;
+  border-bottom: 1px solid var(--color-line);
+}
 .keepsake-date {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-peach-700);
-}
-.keepsake-entries h3 {
-  font-size: 20px;
-  margin: 2px 0 6px;
 }
 .keepsake-body {
   white-space: pre-wrap;
@@ -465,9 +509,26 @@
   html {
     background: #fff !important;
   }
+  @page {
+    margin: 18mm;
+  }
   .keepsake-book {
     border: 0;
+    border-radius: 0;
+    background: none;
     padding: 0;
     max-width: none;
+  }
+  /* The cover gets a page of its own, and so does the page for handwritten words. */
+  .keepsake-cover {
+    break-after: page;
+    border-bottom: 0;
+    padding-top: 30vh;
+  }
+  .keepsake-notes {
+    break-before: page;
+  }
+  .keepsake-lines span {
+    border-bottom-color: #bbb;
   }
 }
