@@ -72,6 +72,10 @@ test('partner joins, sees only shared memories, and can be revoked', async ({ br
   await partner.getByRole('button', { name: 'Accept' }).click()
   await completeOnboarding(partner, 'Jo')
 
+  // Partners get a weekly idea of their own on Today.
+  await partner.goto('/today')
+  await expect(partner.locator('#partner-idea .eyebrow')).toHaveText('For you as a partner · this week')
+
   await partner.goto('/memories')
   await expect(partner.getByRole('link', { name: 'Shared note' })).toBeVisible()
   await expect(partner.getByRole('link', { name: 'Private note' })).toHaveCount(0)
@@ -89,6 +93,7 @@ test('partner joins, sees only shared memories, and can be revoked', async ({ br
 
   await owner.goto('/today')
   await expect(owner.getByText('1 new memory from your partner.')).toBeVisible()
+  await expect(owner.locator('#partner-idea')).toHaveCount(0) // the owner's Today is unchanged
   // Seen as "1"; read out as "Memories (1 new memory from your partner)".
   const memoriesWithNews = owner.getByRole('link', { name: 'Memories (1 new memory from your partner)' })
   await expect(memoriesWithNews).toBeVisible()
