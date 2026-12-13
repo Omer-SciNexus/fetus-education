@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { aroundDueDate, daysToGoLabel, pregnancyWeek, weekInfo, weeks, FIRST_WEEK, LAST_WEEK } from '../../src/lib/weeks'
 import { letterLink } from '../../src/features/today/DueDateCard'
@@ -111,6 +112,14 @@ describe('little conversations', () => {
 
   it('credits every lullaby as public domain', () => {
     for (const l of lullabies) expect(l.origin).toMatch(/public domain/i)
+  })
+
+  it('only links lullaby recordings that exist and are credited', () => {
+    for (const l of lullabies.filter((x) => x.audio)) {
+      expect(l.audio!.path, l.slug).toMatch(/^\/editorial-assets\/audio\/[a-z0-9-]+\.(m4a|mp3)$/)
+      expect(existsSync(`public${l.audio!.path}`), l.audio!.path).toBe(true)
+      expect(l.audio!.credit.trim(), l.slug).not.toBe('')
+    }
   })
 })
 

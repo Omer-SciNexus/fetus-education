@@ -113,6 +113,12 @@ export default function TalkPage() {
                 ))}
               </p>
               <p className="text-xs text-ink-soft">{l.origin}</p>
+              {l.audio && (
+                // Never auto-plays (plan section 6.1). The words above are the transcript.
+                <audio controls preload="none" src={l.audio.path} className="mt-3 w-full">
+                  Your browser cannot play this recording. The words are above.
+                </audio>
+              )}
             </Card>
           ))}
         </div>
