@@ -4,6 +4,8 @@ import { useMemories, useProgress, usePublished } from '@/lib/queries'
 import { recommend } from '@/lib/recommend'
 import { countThisWeek, dailyMoment, weekRhythm } from '@/lib/daily'
 import { WeekRhythm } from './WeekRhythm'
+import { DueDateCard } from './DueDateCard'
+import { aroundDueDate } from '@/lib/weeks'
 import { newFromPartner, newFromPartnerLabel } from '@/lib/partnerNews'
 import { partnerIdea } from '@/lib/partnerIdeas'
 import { effectiveStage } from '@/lib/stage'
@@ -101,7 +103,12 @@ export default function TodayPage() {
         title={`A little moment for you${name ? `, ${name}` : ''}`}
         subtitle={paused ? 'Here when you want it.' : 'Connection today, a brighter tomorrow.'}
       />
-      {week && (
+      {week && aroundDueDate(week) && (
+        <div className="mb-4">
+          <DueDateCard who={littleOne(ctx)} />
+        </div>
+      )}
+      {week && !aroundDueDate(week) && (
         <div className="mb-4">
           <WeekStrip week={week} />
         </div>

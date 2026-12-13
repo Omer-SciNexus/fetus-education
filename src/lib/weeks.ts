@@ -108,6 +108,14 @@ export function pregnancyWeek(dueDate: string, now: Date = new Date()): Pregnanc
   return { week, daysToGo, pastDueDate: daysToGo < 0 }
 }
 
+/**
+ * From the estimated due date onwards, Today swaps the week strip for a neutral card. By then
+ * a family may have a newborn, be waiting, or have had a loss; the app does not ask which.
+ */
+export function aroundDueDate(week: PregnancyWeek | null): boolean {
+  return week !== null && week.daysToGo <= 0
+}
+
 export function daysToGoLabel(days: number): string {
   if (days < 0) return 'Your estimated due date has passed'
   if (days === 0) return 'Your estimated due date is today'

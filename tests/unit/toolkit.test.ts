@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { daysToGoLabel, pregnancyWeek, weekInfo, weeks, FIRST_WEEK, LAST_WEEK } from '../../src/lib/weeks'
+import { aroundDueDate, daysToGoLabel, pregnancyWeek, weekInfo, weeks, FIRST_WEEK, LAST_WEEK } from '../../src/lib/weeks'
+import { letterLink } from '../../src/features/today/DueDateCard'
 import { dueDateFromLmp, estimateStage } from '../../src/lib/stage'
 import { dailyPrompt, lullabies, talkPrompts } from '../../src/lib/prompts'
 import { breathPhase } from '../../src/lib/breathe'
@@ -61,6 +62,29 @@ describe('pregnancyWeek', () => {
     expect(daysToGoLabel(0)).toBe('Your estimated due date is today')
     expect(daysToGoLabel(1)).toBe('1 day to your estimated due date')
     expect(daysToGoLabel(12)).toBe('12 days to your estimated due date')
+  })
+})
+
+describe('aroundDueDate', () => {
+  it('starts on the estimated due date and stays after it', () => {
+    expect(aroundDueDate(pregnancyWeek('2026-11-02', now))).toBe(false) // tomorrow
+    expect(aroundDueDate(pregnancyWeek('2026-11-01', now))).toBe(true) // today
+    expect(aroundDueDate(pregnancyWeek('2026-10-20', now))).toBe(true) // 12 days ago
+    expect(aroundDueDate(null)).toBe(false) // no due date, or not shared, or paused
+  })
+})
+
+describe('letterLink', () => {
+  it('opens a new memory with a gentle title and prompt, by nickname', () => {
+    const url = new URL(letterLink('Peanut'), 'http://x')
+    expect(url.pathname).toBe('/memories/new')
+    expect(url.searchParams.get('title')).toBe('A letter to Peanut')
+    expect(url.searchParams.get('prompt')).toMatch(/^Write to Peanut:/)
+  })
+
+  it('never assumes how things went', () => {
+    const text = decodeURIComponent(letterLink('your little one'))
+    expect(text).not.toMatch(/congrat|born|arriv|welcome|birth/i)
   })
 })
 
