@@ -76,6 +76,17 @@ export interface Lullaby {
   title: string
   origin: string
   lines: string[]
+  /**
+   * Optional recording of the words, sung or spoken. Add one only with a signed release
+   * from the person recorded (docs/content/recording-guide.md): lullabies sit outside the
+   * content workflow, so the database rights check does not cover them.
+   */
+  audio?: {
+    /** Under /editorial-assets/audio/, e.g. /editorial-assets/audio/lullaby-twinkle.m4a */
+    path: string
+    /** Who recorded it and when, for the rights register. */
+    credit: string
+  }
 }
 
 // Public-domain texts only (plan §8.1 rights register: see docs/research/prenatal-platforms.md).

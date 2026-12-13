@@ -38,6 +38,10 @@ test('Explore plays the bonding video, selects stages, pauses, seeks and replays
   await journey.getByRole('button', { name: 'Sound off', exact: true }).click()
   await expect.poll(() => journey.locator('video').evaluate((a: HTMLVideoElement) => !a.paused && !a.muted)).toBe(true)
   await journey.getByRole('button', { name: 'Pause', exact: true }).click()
+  // Read the position only once the video has stopped and the slider has caught up; reading
+  // straight after the click raced the last position update (41.0 vs 41.2) and made this flaky.
+  await expect.poll(() => journey.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+  await page.waitForTimeout(150)
   const paused = Number(await seek.inputValue())
   await page.waitForTimeout(300)
   expect(Number(await seek.inputValue())).toBeCloseTo(paused, 1)
