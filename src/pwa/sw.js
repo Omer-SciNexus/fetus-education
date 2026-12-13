@@ -68,8 +68,11 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Illustrations: show the saved copy at once and refresh it in the background.
-  if (url.pathname.startsWith('/editorial-assets/') || url.pathname.startsWith('/development/')) {
+  // Illustrations: show the saved copy at once and refresh it in the background. Images only:
+  // recorded audio also lives under /editorial-assets/, and media players ask for byte ranges
+  // that a saved whole file would answer wrongly (Safari will not play a 200 given for a 206).
+  const isArt = url.pathname.startsWith('/editorial-assets/') || url.pathname.startsWith('/development/')
+  if (isArt && request.destination === 'image' && !request.headers.has('range')) {
     event.respondWith(
       caches.open(ART_CACHE).then((cache) =>
         cache.match(request, MATCH).then((cached) => {
@@ -88,5 +91,5 @@ self.addEventListener('fetch', (event) => {
       ),
     )
   }
-  // Everything else, including the film (which uses range requests), goes to the network.
+  // Everything else, including the film and recorded audio (range requests), goes to the network.
 })
