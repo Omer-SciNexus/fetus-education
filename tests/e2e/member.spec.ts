@@ -75,6 +75,35 @@ test('partner joins, sees only shared memories, and can be revoked', async ({ br
   await partner.goto('/memories')
   await expect(partner.getByRole('link', { name: 'Shared note' })).toBeVisible()
   await expect(partner.getByRole('link', { name: 'Private note' })).toHaveCount(0)
+  // Shared before the partner joined: not announced as news.
+  await expect(partner.getByText('New', { exact: true })).toHaveCount(0)
+
+  // The partner shares a memory: the owner sees it as new on Today, in the navigation and
+  // in Memories, and the count clears once Memories has been opened.
+  await partner.goto('/memories/new')
+  await partner.getByLabel('Title (optional)').fill('From Jo')
+  await partner.getByLabel('Your memory').fill('Hello from Jo.')
+  await partner.getByText('Share with my family partner', { exact: true }).click()
+  await partner.getByRole('button', { name: 'Save memory' }).click()
+  await expect(partner.getByText('Saved.')).toBeVisible()
+
+  await owner.goto('/today')
+  await expect(owner.getByText('1 new memory from your partner.')).toBeVisible()
+  // Seen as "1"; read out as "Memories (1 new memory from your partner)".
+  const memoriesWithNews = owner.getByRole('link', { name: 'Memories (1 new memory from your partner)' })
+  await expect(memoriesWithNews).toBeVisible()
+  await expect(owner.locator('.nav-badge:visible [aria-hidden]')).toHaveText('1')
+  await memoriesWithNews.click()
+  await expect(owner).toHaveURL(/\/memories$/)
+  const fromJo = owner.locator('.memory-card').filter({ hasText: 'From Jo' })
+  await expect(fromJo.getByText('New', { exact: true })).toBeVisible()
+  await expect(owner.locator('.memory-card').first()).toContainText('From Jo') // news first
+  await expect(owner.locator('.nav-badge:visible')).toHaveCount(0)
+  await owner.goto('/today')
+  await expect(owner.getByText('A collection of what matters most.')).toBeVisible()
+  await owner.goto('/memories')
+  await expect(owner.getByRole('link', { name: 'From Jo' })).toBeVisible()
+  await expect(owner.getByText('New', { exact: true })).toHaveCount(0)
 
   await owner.goto('/family')
   await owner.getByRole('button', { name: 'Remove partner' }).click()

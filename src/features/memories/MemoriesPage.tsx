@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useMember } from '@/lib/auth'
 import { useMemories } from '@/lib/queries'
+import { markMemoriesSeen } from '@/lib/api'
+import { newFromPartner } from '@/lib/partnerNews'
 import { formatDate } from '@/lib/format'
 import { Badge, ButtonLink, Card, Chip, EmptyState, ErrorState, LoadingState, PageHeader, Pills } from '@/components/ui'
 import { Artwork } from '@/components/Artwork'
 import { Icon } from '@/components/Icon'
-import type { Memory } from '@/types/db'
+import type { Memory, MyContext } from '@/types/db'
 
 type Filter = 'all' | 'notes' | 'recordings' | 'shared' | 'partner'
 
@@ -35,10 +38,30 @@ export default function MemoriesPage() {
   const { userId, ctx } = useMember()
   const memories = useMemories()
   const [filter, setFilter] = useState<Filter>('all')
+  const qc = useQueryClient()
+  // The "seen" time when this visit began, so "New" stays on for the whole visit even after
+  // the server is told the memories have been seen.
+  const [seenOnArrival] = useState(() => ctx.profile.memories_seen_at)
 
   const all = memories.data ?? []
+  const fresh = newFromPartner(all, userId, seenOnArrival)
+  const hasNews = fresh.size > 0
+  const marked = useRef(false)
+  useEffect(() => {
+    if (!hasNews || marked.current) return
+    marked.current = true
+    // Clears the count in the navigation. Not critical: on failure it simply shows again later.
+    markMemoriesSeen()
+      .then((at) =>
+        qc.setQueryData<MyContext>(['ctx', userId], (cur) =>
+          cur ? { ...cur, profile: { ...cur.profile, memories_seen_at: at } } : cur,
+        ),
+      )
+      .catch(() => {})
+  }, [hasNews, qc, userId])
+
   const hasPartnerEntries = all.some((m) => m.author_id !== userId)
-  const list = all.filter((m) => {
+  const filtered = all.filter((m) => {
     switch (filter) {
       case 'notes':
         return m.kind === 'text'
@@ -52,6 +75,9 @@ export default function MemoriesPage() {
         return true
     }
   })
+  // New from the partner first (a memory shared today may have been written weeks ago),
+  // then newest first as before.
+  const list = [...filtered].sort((a, b) => Number(fresh.has(b.id)) - Number(fresh.has(a.id)))
   const options = [
     { key: 'all', label: 'All' },
     { key: 'notes', label: 'Notes' },
@@ -140,6 +166,11 @@ export default function MemoriesPage() {
                     </div>
                   )}
                   <p className="memory-card-date">
+                    {fresh.has(m.id) && (
+                      <>
+                        <Badge tone="peach">New</Badge>{' '}
+                      </>
+                    )}
                     {formatDate(m.created_at)}
                     {m.state === 'deleting' && (
                       <>
