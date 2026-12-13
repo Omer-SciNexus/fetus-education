@@ -1082,6 +1082,28 @@ button.menu-row:hover {
 .side-link.active svg {
   color: var(--color-peach-500);
 }
+/* "New from your partner" count next to Memories. */
+.nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-peach-500);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.side-link .nav-badge {
+  margin-left: auto;
+}
+.mobile-nav a .nav-badge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 8px);
+}
 .sidebar-bottom {
   margin-top: auto;
   display: grid;

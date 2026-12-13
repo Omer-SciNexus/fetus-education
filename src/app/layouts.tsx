@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, isRouteErrorResponse, useLocation, useRouteError } from 'react-router'
 import { useAuth } from '@/lib/auth'
+import { useMemories } from '@/lib/queries'
+import { newFromPartner, newFromPartnerLabel } from '@/lib/partnerNews'
 import { ButtonLink, Logo, Notice, cx } from '@/components/ui'
 import { Icon, type IconName } from '@/components/Icon'
 
@@ -80,8 +82,24 @@ const nav: { to: string; label: string; icon: IconName }[] = [
   { to: '/settings', label: 'You', icon: 'user' },
 ]
 
+/** The count after "Memories" in the navigation: shared memories from the partner not yet seen. */
+function NewBadge({ count }: { count: number }) {
+  if (!count) return null
+  return (
+    <span className="nav-badge">
+      <span aria-hidden>{count > 9 ? '9+' : count}</span>
+      {/* The badge is its own box, so browsers put a space before it: "Memories (1 new …)". */}
+      <span className="sr-only">({newFromPartnerLabel(count)})</span>
+    </span>
+  )
+}
+
 export function AppLayout() {
   const { ctx } = useAuth()
+  const memories = useMemories()
+  const news =
+    ctx && memories.data ? newFromPartner(memories.data, ctx.user_id, ctx.profile.memories_seen_at).size : 0
+  const badgeFor = (to: string) => (to === '/memories' ? <NewBadge count={news} /> : null)
   const isAdmin = !!ctx?.roles.length
   const name = ctx?.profile.display_name || 'You'
   const { pathname } = useLocation()
@@ -99,6 +117,7 @@ export function AppLayout() {
             <NavLink key={n.to} to={n.to} className={({ isActive }) => cx('side-link', active(n.to, isActive) && 'active')}>
               <Icon name={n.icon} size={22} />
               {n.label}
+              {badgeFor(n.to)}
             </NavLink>
           ))}
           {isAdmin && (
@@ -152,6 +171,7 @@ export function AppLayout() {
               <NavLink to={n.to} className={({ isActive }) => (active(n.to, isActive) ? 'active' : '')}>
                 <Icon name={n.icon} />
                 {n.label}
+                {badgeFor(n.to)}
               </NavLink>
             </li>
           ))}

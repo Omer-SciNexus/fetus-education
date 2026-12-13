@@ -103,7 +103,10 @@ export function PrivacyPage() {
         <li>Your Google account name, email address and account identifier, used for sign-in.</li>
         <li>Optional pregnancy details you choose to give: a stage, an estimated due date or a bump nickname.</li>
         <li>Your preferences, completed activities and favourites.</li>
-        <li>Memories you create: text notes and short voice recordings.</li>
+        <li>
+          Memories you create: text notes and short voice recordings. For shared memories we also keep when they were
+          shared, and for each of you when you last opened Memories, so we can show what is new from your partner.
+        </li>
         <li>Family plan entries you add: packing items, questions for your care provider, baby names, and hearts on names.</li>
         <li>Pseudonymous usage events (for example "activity completed") with no content attached.</li>
       </ul>

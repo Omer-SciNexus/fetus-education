@@ -147,6 +147,11 @@ export async function setFavorite(userId: string, itemId: string, on: boolean) {
   }
 }
 
+/** Records that the member has looked at Memories, using the server's clock. */
+export async function markMemoriesSeen(): Promise<string> {
+  return unwrap(await supabase.rpc('mark_memories_seen')) as string
+}
+
 export async function logEvent(type: 'activity_started' | 'memory_revisited' | 'save_failed') {
   // Reporting must never break the experience.
   try {
