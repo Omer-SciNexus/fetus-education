@@ -32,6 +32,10 @@ export function HelpPage() {
           your baby, and it is hidden while pregnancy content is paused.
         </li>
         <li>
+          <strong>Little conversations</strong> offers a daily idea for talking or singing to your baby. It is also hidden
+          while pregnancy content is paused.
+        </li>
+        <li>
           <strong>Family plan</strong> entries are private unless you tick “Share with my family partner”. Either of you can
           tick off a shared entry, but only the person who added it can delete it.
         </li>
