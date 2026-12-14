@@ -18,19 +18,19 @@ method or enable paid add-ons.**
 3. **Auth → Providers:** disable **Email** (production sign-in is Google only) and enable
    **Google** (step 2).
 4. **Auth → URL configuration:**
-   - Site URL: `https://<project>.pages.dev`
-   - Redirect URLs (exact): `https://<project>.pages.dev/auth/callback`
+   - Site URL: `https://<project>.vercel.app`
+   - Redirect URLs (exact): `https://<project>.vercel.app/auth/callback`
 5. Deploy the deletion function and set its allowed origins:
    ```bash
    npx supabase functions deploy delete-account
-   npx supabase secrets set ALLOWED_ORIGINS=https://<project>.pages.dev
+   npx supabase secrets set ALLOWED_ORIGINS=https://<project>.vercel.app
    ```
 6. Check that **Storage → recordings** is private, with a 2,000,000-byte limit and only audio types.
 
 ## 2. Google OAuth
 
 1. In Google Cloud Console, create an OAuth client (Web application).
-2. Authorized JavaScript origin: `https://<project>.pages.dev`.
+2. Authorized JavaScript origin: `https://<project>.vercel.app`.
 3. Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`.
 4. Scopes: `openid`, `email`, `profile` only.
 5. Consent screen: complete branding and audience. With basic scopes, publishing to production
@@ -40,20 +40,30 @@ method or enable paid add-ons.**
    consent screen will name `<ref>.supabase.co` unless a custom domain is bought. That's a paid
    add-on, so accept this for the pilot.
 
-## 3. Cloudflare Pages
+## 3. Vercel
 
-1. Create a Pages project from the repository (or with `npx wrangler pages deploy dist`).
-2. Build command: `npm run build`. Output directory: `dist`.
-3. Environment variables (public values only):
+1. Import the repository as a Vercel project. `vercel.json` sets the build (`npm run build`,
+   output `dist`), the single-page routing and the security headers, so leave the build
+   settings at their defaults. Production branch: `master`.
+2. **Settings → Environment Variables** (public values only, for Production):
    - `VITE_SUPABASE_URL=https://<ref>.supabase.co`
-   - `VITE_SUPABASE_ANON_KEY=<publishable/anon key>`
+   - `VITE_SUPABASE_ANON_KEY=<publishable/anon key>` (an `sb_publishable_…` key works)
    - `VITE_ENABLE_DEV_LOGIN=false`
    - `VITE_SUPPORT_EMAIL=<owner-controlled mailbox>`
    - `VITE_POLICY_VERSION=<version of the published privacy notice>`
-4. Edit `public/_headers` so `connect-src` and `form-action` name your exact Supabase URL.
-5. Single-page routing works by default (no `404.html` is shipped). Test direct visits to
-   `/memories`, `/auth/callback` and `/join#token=…`.
-6. Restrict access to preview deployments, or keep them away from pilot data (plan §15).
+
+   These are compiled into the site, so **redeploy** after adding or changing one
+   (Deployments → latest → Redeploy). Until then sign-in shows "App not configured".
+3. The site's address is `https://<project>.vercel.app` (Settings → Domains). Use that exact
+   address in sections 1 and 2.
+4. Test direct visits to `/memories`, `/auth/callback` and `/join#token=…`; each must load the
+   app, not a 404. `vercel.json` rewrites every path that isn't a file to `index.html`.
+5. `connect-src` in `vercel.json` allows any `https://*.supabase.co`. To lock it to one
+   project, replace the wildcard with your exact Supabase URL.
+6. Keep preview deployments away from pilot data: leave Vercel's deployment protection on for
+   previews (plan §15).
+7. The Hobby plan is free but for personal, non-commercial use. Check that the pilot fits
+   Vercel's terms, and don't upgrade (plan §9).
 
 ## 4. First operator
 
