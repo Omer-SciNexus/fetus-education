@@ -127,7 +127,7 @@ export function PrivacyPage() {
 
       <h2>Service providers</h2>
       <p>
-        Hosting by Cloudflare (website), Supabase (database, sign-in and file storage) and Google (sign-in). Data is
+        Hosting by Vercel (website), Supabase (database, sign-in and file storage) and Google (sign-in). Data is
         stored in [Supabase region]. [List data-processing terms and any international transfers.]
       </p>
 

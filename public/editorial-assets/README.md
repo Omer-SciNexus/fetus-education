@@ -6,7 +6,7 @@ deployed to the public website.
 - Never put private family recordings here.
 - Every file needs a row in the rights register (Admin → Rights) before any content
   version that uses it can be published.
-- Keep individual files well under Cloudflare Pages' 25 MiB per-asset limit.
+- Keep individual files small (well under 25 MiB): every file is part of each deployment.
 
 ## UI illustrations
 

@@ -2,7 +2,7 @@
 
 A mobile-first prenatal bonding and memory web app, built to the
 [detailed implementation plan](./LITTLE_BLOOM_DETAILED_WEB_APP_PLAN.md) on free service
-tiers: React + Vite on Cloudflare Pages, and Supabase for the database, sign-in and private storage.
+tiers: React + Vite on Vercel, and Supabase for the database, sign-in and private storage.
 
 > Little Bloom is not medical software. It makes no claims about fetal development, and
 > the seeded health cards are **placeholders** until a qualified reviewer approves them.
@@ -64,7 +64,7 @@ Android phone (Chrome). Automated tests can't cover this (plan §20).
 ## Deploying the pilot
 
 See [docs/operations/setup.md](docs/operations/setup.md) for hosted setup (Supabase project,
-Google OAuth, Cloudflare Pages), and [docs/operations/runbook.md](docs/operations/runbook.md)
+Google OAuth, Vercel), and [docs/operations/runbook.md](docs/operations/runbook.md)
 for the operating routine, backups and the restoration drill.
 
 **Never enable paid plans or add-ons** (plan §9). If usage approaches a limit, pause uploads or

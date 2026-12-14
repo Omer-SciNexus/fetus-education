@@ -12,7 +12,7 @@ const PRECACHE = /** @type {string[]} */ (__PRECACHE__)
 const SHELL_CACHE = `lb-shell-${VERSION}`
 // Illustrations rarely change and are shared across versions, so this cache is not versioned.
 const ART_CACHE = 'lb-art'
-// "/" rather than "/index.html": Cloudflare Pages redirects the latter, and browsers reject
+// "/" rather than "/index.html": some hosts redirect the latter, and browsers reject
 // a redirected response as the answer to a page load.
 const SHELL_URL = '/'
 // Static files are the same for every requester, but servers may send "Vary: Origin". Module
