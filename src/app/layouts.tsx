@@ -4,6 +4,7 @@ import { useMemories } from '@/lib/queries'
 import { newFromPartner, newFromPartnerLabel } from '@/lib/partnerNews'
 import { ButtonLink, Logo, Notice, cx } from '@/components/ui'
 import { Icon, type IconName } from '@/components/Icon'
+import { AccountMenu } from './AccountMenu'
 
 function SkipLink() {
   return (
@@ -104,7 +105,6 @@ export function AppLayout() {
     ctx && memories.data ? newFromPartner(memories.data, ctx.user_id, ctx.profile.memories_seen_at).size : 0
   const badgeFor = (to: string) => (to === '/memories' ? <NewBadge count={news} /> : null)
   const isAdmin = !!ctx?.roles.length
-  const name = ctx?.profile.display_name || 'You'
   const { pathname } = useLocation()
   const inYou = youPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`))
   const active = (to: string, isActive: boolean) => isActive || (to === '/settings' && inYou)
@@ -135,13 +135,7 @@ export function AppLayout() {
             <Icon name="help" size={22} />
             Help & support
           </Link>
-          <Link to="/settings" className="sidebar-user">
-            <span className="avatar">{name.charAt(0).toUpperCase()}</span>
-            <span>
-              {name}
-              <small>Your space</small>
-            </span>
-          </Link>
+          <AccountMenu variant="sidebar" />
         </div>
       </aside>
       <div className="app-workspace">
@@ -149,9 +143,7 @@ export function AppLayout() {
           <Link to="/today" aria-label="Little Bloom today">
             <Logo />
           </Link>
-          <Link to="/settings" aria-label="Your space" className="avatar">
-            {name.charAt(0).toUpperCase()}
-          </Link>
+          <AccountMenu variant="header" />
         </header>
         <main id="main" className="app-main">
           {ctx?.profile.content_paused && (
