@@ -35,6 +35,18 @@ test('member routes redirect guests to sign-in', async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in$/)
 })
 
+test('the header button always leads somewhere new', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the header button is hidden on phones')
+  await page.goto('/')
+  const header = page.locator('.public-header')
+  await header.getByRole('link', { name: 'Get started' }).click()
+  await expect(page).toHaveURL(/\/sample$/)
+  // On the samples page it would point at itself, so it offers an account instead.
+  await expect(header.getByRole('link', { name: 'Get started' })).toHaveCount(0)
+  await header.getByRole('link', { name: 'Create account' }).click()
+  await expect(page).toHaveURL(/\/sign-in$/)
+})
+
 test('pages have no horizontal overflow on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   for (const path of ['/', '/sample', '/privacy', '/help']) {

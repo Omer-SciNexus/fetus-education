@@ -37,6 +37,9 @@ function Footer() {
 
 export function PublicLayout() {
   const { session } = useAuth()
+  // On the samples page "Get started" would link to itself and seem to do nothing, so it
+  // offers the next step instead: creating an account (sign-in creates one).
+  const onSamples = useLocation().pathname.startsWith('/sample')
   return (
     <div className="public-shell">
       <SkipLink />
@@ -57,8 +60,8 @@ export function PublicLayout() {
           ) : (
             <>
               <Link to="/sign-in">Sign in</Link>
-              <ButtonLink to="/sample" className="header-try">
-                Get started <Icon name="arrow" size={16} />
+              <ButtonLink to={onSamples ? '/sign-in' : '/sample'} className="header-try">
+                {onSamples ? 'Create account' : 'Get started'} <Icon name="arrow" size={16} />
               </ButtonLink>
             </>
           )}
