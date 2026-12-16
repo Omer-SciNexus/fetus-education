@@ -55,6 +55,8 @@ end $$;
 create function tests.val(p_k text) returns text language sql as $$ select v from tests.vals where k = p_k $$;
 
 -- ---------------------------------------------------------------- families
+-- These tests use the invitation list; open sign-up is covered in 04_open_sign_up.
+update private.limits set value = 1 where key = 'require_admission';
 select tests.become('stranger');
 select throws_ok($$ select public.create_family() $$, 'P0001', 'not_admitted', 'non-admitted user cannot create a family');
 

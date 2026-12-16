@@ -33,9 +33,12 @@ test('owner: sign in -> onboarding -> activity -> text memory', async ({ page })
   await expect(page.locator('.week-rhythm-days li.today.active')).toHaveCount(1)
 })
 
-test('non-admitted users see a clear message', async ({ page }) => {
-  await devSignIn(page, uniqueEmail('stranger'))
-  await expect(page.getByRole('heading', { name: "You're not on the pilot list yet" })).toBeVisible()
+test('anyone can sign up without an invitation', async ({ page }) => {
+  // Not added to the invitation list: sign-up is open (migration 20261216000100_open_sign_up).
+  await devSignIn(page, uniqueEmail('newcomer'))
+  await completeOnboarding(page, 'Sam')
+  await expect(page).toHaveURL(/\/today$/)
+  await expect(page.getByRole('heading', { name: "You're not on the pilot list yet" })).toHaveCount(0)
 })
 
 test('partner joins, sees only shared memories, and can be revoked', async ({ browser }) => {
