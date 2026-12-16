@@ -78,7 +78,7 @@ export function HelpPage() {
       </ul>
 
       <h2>Accounts</h2>
-      <p>The pilot uses Google sign-in. If you do not have a Google account you can still try the sample activities.</p>
+      <p>Sign in with Google, or with your email address: we email you a 6-digit code to type in, so there is no password to remember. The code works once and expires after 10 minutes. You can also try the sample activities without an account.</p>
 
       <h2>Contact</h2>
       <p>
@@ -100,7 +100,7 @@ export function PrivacyPage() {
 
       <h2>What we collect</h2>
       <ul>
-        <li>Your Google account name, email address and account identifier, used for sign-in.</li>
+        <li>Your email address and an account identifier, used for sign-in. If you sign in with Google, also your Google account name.</li>
         <li>Optional pregnancy details you choose to give: a stage, an estimated due date or a bump nickname.</li>
         <li>Your preferences, completed activities and favourites.</li>
         <li>
@@ -127,7 +127,7 @@ export function PrivacyPage() {
 
       <h2>Service providers</h2>
       <p>
-        Hosting by Vercel (website), Supabase (database, sign-in and file storage) and Google (sign-in). Data is
+        Hosting by Vercel (website), Supabase (database, sign-in and file storage), Google (sign-in) and [email sending service] (sign-in codes). Data is
         stored in [Supabase region]. [List data-processing terms and any international transfers.]
       </p>
 
