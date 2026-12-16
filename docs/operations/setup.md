@@ -74,8 +74,20 @@ insert into public.admin_roles (user_id, role)
 select id, 'operator' from auth.users where email = '<operator email>';
 ```
 
-Grant the other roles from **Admin → Access** afterwards. Add pilot families under
-**Admin → Access → Pilot admissions**.
+Grant the other roles from **Admin → Access** afterwards.
+
+**Who can join.** Sign-up is open: anyone with a Google account can start a family until
+50 families are active. At that point new people see "Little Bloom is full for now". Each
+family may store up to 20 MB of recordings, so 50 fills the free plan's 1 GB of storage.
+Watch **Admin → Pilot** and don't raise the limit without more storage (no paid plans).
+
+To require invitations again (only listed emails may start a family; partners still join
+by invitation link), run this in the SQL editor and add emails under **Admin → Access →
+Pilot admissions**:
+
+```sql
+update private.limits set value = 1 where key = 'require_admission';  -- 0 = open again
+```
 
 ## 5. Before enrolling anyone
 
