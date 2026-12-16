@@ -7,6 +7,7 @@ import { Button, Card, Field, Notice, PageHeader, TextInput } from '@/components
 
 import { Artwork } from '@/components/Artwork'
 import { Icon } from '@/components/Icon'
+import { EmailCodeSignIn } from './EmailCodeSignIn'
 
 function GoogleMark() {
   return (
@@ -150,19 +151,31 @@ export default function SignInPage() {
           <Button full variant="secondary" onClick={google} loading={busy} className="border-ink/20">
             <GoogleMark /> Continue with Google
           </Button>
-          <p className="text-sm text-ink-soft">
-            We ask Google only for your name and email address. By continuing you agree to the{' '}
-            <a className="underline" href="/terms">
-              pilot terms
-            </a>{' '}
-            and acknowledge the{' '}
-            <a className="underline" href="/privacy">
-              privacy notice
-            </a>
-            .
-          </p>
+          <p className="text-sm text-ink-soft">We ask Google only for your name and email address.</p>
           {error && <Notice tone="error">{error}</Notice>}
         </Card>
+
+        <p className="auth-or" aria-hidden>
+          or
+        </p>
+        <EmailCodeSignIn
+          onSignedIn={() => {
+            // Re-authentication keeps the current page flow; a normal sign-in is redirected
+            // by the session check at the top of this page.
+            if (reauth) navigate(consumeNext() ?? '/today', { replace: true })
+          }}
+        />
+        <p className="text-sm text-ink-soft">
+          By continuing you agree to the{' '}
+          <a className="underline" href="/terms">
+            pilot terms
+          </a>{' '}
+          and acknowledge the{' '}
+          <a className="underline" href="/privacy">
+            privacy notice
+          </a>
+          .
+        </p>
 
         {config.devLogin && (
           <Card className="dev-login">
@@ -221,11 +234,11 @@ export default function SignInPage() {
         )}
 
         <p className="text-sm text-ink-soft">
-          No Google account? You can still{' '}
+          Just looking? You can{' '}
           <a className="underline" href="/sample">
             try the sample activities
-          </a>
-          .
+          </a>{' '}
+          without an account.
         </p>
       </div>
     </div>

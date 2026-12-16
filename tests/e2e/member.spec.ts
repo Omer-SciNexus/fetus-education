@@ -69,9 +69,10 @@ test('partner joins, sees only shared memories, and can be revoked', async ({ br
   await expect(partner.getByRole('heading', { name: "You've been invited" })).toBeVisible()
   expect(partner.url()).not.toContain('token=') // removed from the address bar
   await partner.getByRole('button', { name: 'Sign in to accept' }).click()
-  await partner.getByLabel('Email').fill(uniqueEmail('partner'))
-  await partner.getByLabel('Password').fill('test-password-123')
-  await partner.getByRole('button', { name: 'Sign in (dev)' }).click()
+  const devForm = partner.locator('.dev-login')
+  await devForm.getByLabel('Email', { exact: true }).fill(uniqueEmail('partner'))
+  await devForm.getByLabel('Password').fill('test-password-123')
+  await devForm.getByRole('button', { name: 'Sign in (dev)' }).click()
   await partner.getByRole('button', { name: 'Accept' }).click()
   await completeOnboarding(partner, 'Jo')
 

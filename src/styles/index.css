@@ -923,6 +923,20 @@ button.menu-row:hover {
   border: 0;
   box-shadow: none;
 }
+/* "or" between Google and the email code, with a rule either side. */
+.auth-form .auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-ink-soft, #556158);
+}
+.auth-form .auth-or::before,
+.auth-form .auth-or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--color-line);
+}
 .auth-form .dev-login {
   border: 1px dashed var(--color-line);
   padding: 18px;

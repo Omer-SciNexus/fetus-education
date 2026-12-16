@@ -1,0 +1,12 @@
+<!-- Little Bloom sign-in code email. Used for both "Magic Link" and "Confirm signup":
+     local Supabase reads it through supabase/config.toml; for the hosted project, paste it
+     into Authentication → Emails (docs/operations/setup.md). The code is {{ .Token }}. -->
+<div style="font-family: Arial, Helvetica, sans-serif; color: #24332b; max-width: 480px; margin: 0 auto; padding: 24px;">
+  <p style="font-size: 18px; font-weight: bold; margin: 0 0 16px;">Little Bloom</p>
+  <p style="margin: 0 0 16px;">Here is your sign-in code:</p>
+  <p style="font-size: 32px; font-weight: bold; letter-spacing: 6px; margin: 0 0 16px;">{{ .Token }}</p>
+  <p style="margin: 0 0 16px;">Type it into Little Bloom to sign in. It works once and expires in 10 minutes.</p>
+  <p style="margin: 0; font-size: 13px; color: #556158;">
+    If you didn't ask for this code, you can ignore this email. Nobody can sign in without it.
+  </p>
+</div>

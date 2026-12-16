@@ -15,8 +15,8 @@ method or enable paid add-ons.**
    ```
    Don't run `seed.sql` against the pilot. Seed content through Admin, or run only the content
    part of it after review. Its development pilot admissions must **not** be loaded.
-3. **Auth → Providers:** disable **Email** (production sign-in is Google only) and enable
-   **Google** (step 2).
+3. **Auth → Providers:** enable **Google** (section 2) and **Email** (section 2a). Keep
+   **Confirm email** on.
 4. **Auth → URL configuration:**
    - Site URL: `https://<project>.vercel.app`
    - Redirect URLs (exact): `https://<project>.vercel.app/auth/callback`
@@ -39,6 +39,29 @@ method or enable paid add-ons.**
 7. **Validate early (LB-04):** sign in on the hosted address before building further. The
    consent screen will name `<ref>.supabase.co` unless a custom domain is bought. That's a paid
    add-on, so accept this for the pilot.
+
+## 2a. Email sign-in codes
+
+People can also sign in with their email address: the app emails a 6-digit code to type in,
+with no password. Supabase's built-in email sender only reaches your own team's addresses and
+a couple of emails an hour, so a sender of your own is required. A Gmail account works and is
+free (about 500 emails a day).
+
+1. **Gmail app password:** in the Google account that will send the codes, turn on
+   **2-Step Verification**, then create an **App password** (Google Account → Security →
+   App passwords). Keep it private: it goes only into Supabase.
+2. **Supabase → Authentication → Emails → SMTP Settings:** enable custom SMTP.
+   - Sender email: that Gmail address. Sender name: `Little Bloom`.
+   - Host `smtp.gmail.com`, port `465`, username: the Gmail address, password: the app password.
+3. **Authentication → Emails → Templates:** for both **Magic Link** and **Confirm signup**:
+   - Subject: `Your Little Bloom sign-in code`
+   - Body: the whole of `supabase/templates/sign-in-code.html`. It must contain
+     `{{ .Token }}`, or the email arrives without a code.
+4. **Authentication → Sign In / Providers → Email:** enabled, **Confirm email** on,
+   **Email OTP expiration** `600` seconds, **Email OTP length** `6`.
+5. Name the email service in the privacy notice (`[email sending service]`).
+6. Test it: on the live site, sign in with an address that isn't yours yet (a second Gmail),
+   and check the code email arrives, including in the spam folder.
 
 ## 3. Vercel
 

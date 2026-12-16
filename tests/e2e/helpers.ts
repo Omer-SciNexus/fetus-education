@@ -21,9 +21,11 @@ export async function admit(email: string) {
 
 export async function devSignIn(page: Page, email: string, password = 'test-password-123') {
   await page.goto('/sign-in')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Sign in (dev)' }).click()
+  // Scoped to the dev form: the email-code form above it has its own email field.
+  const form = page.locator('.dev-login')
+  await form.getByLabel('Email', { exact: true }).fill(email)
+  await form.getByLabel('Password').fill(password)
+  await form.getByRole('button', { name: 'Sign in (dev)' }).click()
 }
 
 export async function completeOnboarding(page: Page, name: string) {
