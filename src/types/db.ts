@@ -33,7 +33,10 @@ export interface Profile {
 export interface MyContext {
   user_id: string
   profile: Profile
+  /** May start a family: sign-up is open, or this email is on the invitation list. */
   admitted: boolean
+  /** False when the invitation list is switched on (private.limits require_admission). */
+  sign_up_open: boolean
   membership: { family_id: string; role: 'owner' | 'partner'; joined_at: string } | null
   pregnancy: {
     stage: Stage | null

@@ -7,7 +7,7 @@ async function memberFixture(page: Page, contentPaused = false) {
   let url = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321'
   try { url = readFileSync('.env.local', 'utf8').match(/^VITE_SUPABASE_URL\s*=\s*["']?([^\s"']+)/m)?.[1] ?? url } catch { /* default local URL */ }
   const user = { id: '11111111-1111-4111-8111-111111111111', email: 'scene-fixture@example.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' }
-  const ctx = { user_id: user.id, profile: { user_id: user.id, display_name: 'Robin', timezone: 'Europe/Istanbul', preferences: {}, content_paused: contentPaused, onboarded_at: '2026-01-01T00:00:00Z' }, membership: { family_id: '22222222-2222-4222-8222-222222222222', role: 'owner', joined_at: '2026-01-01T00:00:00Z' }, pregnancy: null, admitted: true, roles: [], pending_deletion: false }
+  const ctx = { user_id: user.id, profile: { user_id: user.id, display_name: 'Robin', timezone: 'Europe/Istanbul', preferences: {}, content_paused: contentPaused, onboarded_at: '2026-01-01T00:00:00Z' }, membership: { family_id: '22222222-2222-4222-8222-222222222222', role: 'owner', joined_at: '2026-01-01T00:00:00Z' }, pregnancy: null, admitted: true, sign_up_open: true, roles: [], pending_deletion: false }
   await page.route('**/rest/v1/**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify(route.request().url().includes('/rpc/get_my_context') ? ctx : []) }))
   await page.route('**/auth/v1/**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ user }) }))
   await page.addInitScript(({ key, user }) => {

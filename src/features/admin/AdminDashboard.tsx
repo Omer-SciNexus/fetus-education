@@ -248,7 +248,7 @@ function PilotTab() {
 }
 
 function AccessTab() {
-  const { userId } = useMember()
+  const { userId, ctx } = useMember()
   const qc = useQueryClient()
   const admissions = useQuery({ queryKey: ['admissions'], queryFn: api.adminListAdmissions })
   const [email, setEmail] = useState('')
@@ -273,7 +273,14 @@ function AccessTab() {
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">Pilot admissions</h2>
-        <p className="text-sm text-ink-soft">Account owners must be listed here. Partners join by invitation and do not need admission.</p>
+        {ctx.sign_up_open ? (
+          <Notice tone="info">
+            Sign-up is open: anyone with a Google account can start a family until the family limit is
+            reached. This list is only used if invitations are switched back on (docs/operations/setup.md).
+          </Notice>
+        ) : (
+          <p className="text-sm text-ink-soft">Account owners must be listed here. Partners join by invitation and do not need admission.</p>
+        )}
         <form
           className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
           onSubmit={(e) => {

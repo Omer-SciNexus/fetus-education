@@ -3,8 +3,8 @@
 const messages: Record<string, string> = {
   not_authenticated: 'Please sign in again.',
   not_admitted:
-    'This Google account is not on the pilot list yet. If you were invited as a partner, open the invitation link you were sent.',
-  pilot_full: 'The pilot is currently full. Thank you for your interest.',
+    'This Google account is not on the invitation list yet. If you were invited as a partner, open the invitation link you were sent.',
+  pilot_full: 'Little Bloom is full for now and can’t take new families. Thank you for your interest.',
   already_member: 'This account already belongs to a family.',
   not_member: 'You need to be part of a family to do this.',
   not_owner: 'Only the account owner can do this.',
