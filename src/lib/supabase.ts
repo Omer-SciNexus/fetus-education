@@ -36,5 +36,5 @@ export async function isGoogleEnabled(): Promise<boolean | null> {
 export const config = {
   devLogin: import.meta.env.VITE_ENABLE_DEV_LOGIN === 'true',
   supportEmail: (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) ?? 'support@example.com',
-  policyVersion: (import.meta.env.VITE_POLICY_VERSION as string | undefined) ?? '2026-10-31',
+  policyVersion: (import.meta.env.VITE_POLICY_VERSION as string | undefined) ?? '2026-12-18',
 }
