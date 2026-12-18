@@ -59,7 +59,9 @@ free (about 500 emails a day).
      `{{ .Token }}`, or the email arrives without a code.
 4. **Authentication → Sign In / Providers → Email:** enabled, **Confirm email** on,
    **Email OTP expiration** `600` seconds, **Email OTP length** `6`.
-5. Name the email service in the privacy notice (`[email sending service]`).
+5. Templates use the logo and header image from `public/email/`, so deploy the site before
+   pasting them, or the email shows broken images. Gmail is named in the privacy notice; if
+   you switch email service, update `PrivacyPage` in `src/features/public/StaticPages.tsx`.
 6. Test it: on the live site, sign in with an address that isn't yours yet (a second Gmail),
    and check the code email arrives, including in the spam folder.
 
@@ -117,7 +119,8 @@ update private.limits set value = 1 where key = 'require_admission';  -- 0 = ope
 Work through the release checklist in plan §23, including:
 
 - [ ] Placeholder and unreviewed content flags cleared (Admin → Content).
-- [ ] Privacy notice and terms completed: replace every `[bracketed]` item.
+- [x] Privacy notice and terms completed (2026-12-18: operator Omer, EU pilot under the GDPR,
+      60 days' notice before closing). Any change to them needs a new `VITE_POLICY_VERSION`.
 - [ ] `npm run check:bundle` passes on the production build.
 - [ ] Real-device recording and playback checked across platforms, including iPhone ↔ Android.
 - [ ] Restoration drill done (runbook).
