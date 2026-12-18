@@ -6,12 +6,11 @@ function Doc({ children }: { children: ReactNode }) {
   return <div className="mx-auto max-w-2xl space-y-6 py-4 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_li]:mt-1 [&_p]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">{children}</div>
 }
 
-function DraftNotice() {
+function ContactLink() {
   return (
-    <Notice tone="warn" title="Draft for the pilot">
-      Items in [brackets] must be completed by the project owner — including the operator's identity, the pilot
-      country and its applicable privacy law — and reviewed before enrolling participants.
-    </Notice>
+    <a className="text-peach-700 underline" href={`mailto:${config.supportEmail}`}>
+      {config.supportEmail}
+    </a>
   )
 }
 
@@ -82,7 +81,7 @@ export function HelpPage() {
 
       <h2>Contact</h2>
       <p>
-        For product questions, email <a className="text-peach-700 underline" href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>.
+        For product questions, email <ContactLink />.
         Please do not email recordings or detailed health information.
       </p>
     </Doc>
@@ -93,10 +92,12 @@ export function PrivacyPage() {
   return (
     <Doc>
       <PageHeader title="Privacy notice" subtitle={`Version ${config.policyVersion}`} />
-      <DraftNotice />
 
       <h2>Who we are</h2>
-      <p>Little Bloom is operated by [operator name, address] for a limited pilot in [country].</p>
+      <p>
+        Little Bloom is run by Omer as a limited pilot for families in the European Union. Omer is responsible for
+        your data (the “controller”). For any privacy question or request, email <ContactLink />.
+      </p>
 
       <h2>What we collect</h2>
       <ul>
@@ -127,14 +128,24 @@ export function PrivacyPage() {
 
       <h2>Service providers</h2>
       <p>
-        Hosting by Vercel (website), Supabase (database, sign-in and file storage), Google (sign-in) and [email sending service] (sign-in codes). Data is
-        stored in [Supabase region]. [List data-processing terms and any international transfers.]
+        Vercel hosts the website, Supabase provides the database, sign-in and file storage, and Google provides
+        “Continue with Google” and sends sign-in codes by email (Gmail).
+      </p>
+      <p>
+        Your account and memories are stored by Supabase in the EU (Frankfurt, Germany). Vercel, Supabase and Google
+        are US companies, so some data — for example your email address when a code is sent — may be processed
+        outside the EU. Each provider works under its data-processing terms, and these transfers rely on the EU
+        Standard Contractual Clauses or, where the provider is certified, the EU–US Data Privacy Framework.
       </p>
 
       <h2>Retention</h2>
       <ul>
         <li>Unsaved recordings stay only in your browser and are discarded when you leave.</li>
-        <li>Memories are kept until you delete them or the pilot closes ([closure process]).</li>
+        <li>
+          Memories are kept until you delete them or the pilot closes. If the pilot ends, we will email you at least
+          60 days before so you can download your memories, and all remaining data is deleted within 30 days after it
+          closes.
+        </li>
         <li>Raw usage events are kept for up to 90 days; afterwards only anonymous totals remain.</li>
         <li>Backups are kept for two weekly generations, so deleted data leaves backups within about two weeks.</li>
       </ul>
@@ -142,7 +153,12 @@ export function PrivacyPage() {
       <h2>Your choices and rights</h2>
       <p>
         You can export or delete your data in Settings → Privacy, pause pregnancy content, and revoke partner access.
-        Depending on where you live you may have further rights: [applicable law and how to exercise them].
+      </p>
+      <p>
+        Under the EU General Data Protection Regulation (GDPR) you also have the right to access, correct, delete and
+        receive a copy of your data, to restrict or object to how it is used, and to withdraw your consent at any
+        time. To use these rights, email <ContactLink />; we reply within one month. You can also complain to the
+        data protection authority in your EU country.
       </p>
       <p>Files you have already downloaded, and calendar reminders you imported, are copies outside Little Bloom that we cannot delete.</p>
     </Doc>
@@ -153,11 +169,11 @@ export function TermsPage() {
   return (
     <Doc>
       <PageHeader title="Pilot terms" subtitle={`Version ${config.policyVersion}`} />
-      <DraftNotice />
       <h2>What the pilot is</h2>
       <p>
-        A free, limited trial for up to 25 families to find out whether Little Bloom is useful. Features may change,
-        and the pilot may end.
+        A free, limited trial for up to 50 families, run by Omer, to find out whether Little Bloom is useful. Features
+        may change, and the pilot may end. If it ends, we will email you at least 60 days before so you can download
+        your memories.
       </p>
       <h2>Not medical care</h2>
       <p>
@@ -177,6 +193,10 @@ export function TermsPage() {
       </ul>
       <h2>Ending participation</h2>
       <p>You can stop at any time and delete your account from Settings → Privacy.</p>
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms: email <ContactLink />.
+      </p>
     </Doc>
   )
 }
