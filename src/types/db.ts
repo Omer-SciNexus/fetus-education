@@ -3,6 +3,8 @@
 export type Stage = 'first' | 'second' | 'third'
 export type ContentKind = 'activity' | 'education' | 'story' | 'audio'
 export type Category = 'voice' | 'story' | 'calm' | 'music' | 'family' | 'learn' | 'reflect'
+/** What a family would love to share with their little one. */
+export type FamilyPath = 'music' | 'stories' | 'languages' | 'calm' | 'nature' | 'family'
 export type VersionStatus =
   | 'draft'
   | 'in_review'
@@ -87,6 +89,8 @@ export interface ContentItem {
   category: Category
   is_sample: boolean
   program_position: number | null
+  /** Family paths this item suits (migration 20261220000100). Empty = no particular path. */
+  paths: FamilyPath[]
   published_version_id: string | null
   withdrawn_at: string | null
   created_at: string

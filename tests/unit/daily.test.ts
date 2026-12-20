@@ -23,6 +23,7 @@ function item(
     category: opts.category ?? 'story',
     is_sample: false,
     program_position: null,
+    paths: [],
     published_version_id: `v-${id}`,
     withdrawn_at: null,
     created_at: '',
