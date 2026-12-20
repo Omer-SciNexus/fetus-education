@@ -10,6 +10,7 @@ function item(id: string, opts: Partial<{ pos: number | null; kind: ContentKind;
     category: opts.category ?? 'story',
     is_sample: false,
     program_position: opts.pos === undefined ? null : opts.pos,
+    paths: [],
     published_version_id: `v-${id}`,
     withdrawn_at: null,
     created_at: '',
