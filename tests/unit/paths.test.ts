@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { isGentleArt } from '../../src/components/Artwork'
 import {
   familyPaths,
   isFamilyPath,
   MAX_PATHS,
   onPaths,
+  pathArt,
   pathIdea,
   pathIdeaLink,
   pathInfo,
@@ -43,6 +45,16 @@ describe('family paths', () => {
     expect(isFamilyPath('maths')).toBe(false)
     expect(isFamilyPath('toString')).toBe(false)
     expect(isFamilyPath(undefined)).toBe(false)
+  })
+})
+
+describe('pathArt', () => {
+  it('uses each path’s own illustration', () => {
+    for (const p of familyPaths) expect(pathArt(p.key)).toBe(p.art)
+  })
+
+  it('only shows bump- and baby-free illustrations while paused', () => {
+    for (const p of familyPaths) expect(isGentleArt(pathArt(p.key, true)), p.key).toBe(true)
   })
 })
 

@@ -474,6 +474,7 @@ export function Choice({
   description,
   type = 'radio',
   art,
+  disabled,
 }: {
   name: string
   value: string
@@ -483,14 +484,16 @@ export function Choice({
   description?: string
   type?: 'radio' | 'checkbox'
   art?: string
+  disabled?: boolean
 }) {
   return (
-    <label className={cx('lb-choice', checked && 'checked', art && 'with-art')}>
+    <label className={cx('lb-choice', checked && 'checked', art && 'with-art', disabled && 'disabled')}>
       <input
         type={type}
         name={name}
         value={value}
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="choice-text">
