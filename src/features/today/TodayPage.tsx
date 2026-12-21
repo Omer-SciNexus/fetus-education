@@ -13,9 +13,8 @@ import { Badge, ButtonLink, Card, ErrorState, LoadingState, PageHeader } from '@
 import { Artwork, contentArt } from '@/components/Artwork'
 import { Icon } from '@/components/Icon'
 import type { PublishedItem } from '@/types/db'
-import { dailyPrompt } from '@/lib/prompts'
+import { dailyPrompt, recordPromptLink } from '@/lib/prompts'
 import { currentWeek, littleOne, WeekStrip } from '@/features/toolkit/shared'
-import { recordPromptLink } from '@/features/toolkit/TalkPage'
 import '@/features/toolkit/toolkit.css'
 
 function linkFor(item: PublishedItem) {
