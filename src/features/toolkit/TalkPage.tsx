@@ -1,16 +1,12 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useMember } from '@/lib/auth'
-import { dailyPrompt, lullabies, talkPrompts } from '@/lib/prompts'
+import { dailyPrompt, lullabies, recordPromptLink, talkPrompts } from '@/lib/prompts'
 import { ButtonLink, Card, Notice, PageHeader } from '@/components/ui'
 import { Artwork } from '@/components/Artwork'
 import { Icon } from '@/components/Icon'
 import { BackToSpace, littleOne } from './shared'
 import './toolkit.css'
-
-export function recordPromptLink(prompt: string) {
-  return `/memories/new?kind=voice&title=${encodeURIComponent('A little conversation')}&prompt=${encodeURIComponent(prompt)}`
-}
 
 export default function TalkPage() {
   const { ctx } = useMember()
