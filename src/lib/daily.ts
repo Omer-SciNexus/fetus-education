@@ -5,7 +5,7 @@ import type { Memory, PublishedItem } from '@/types/db'
 import { contentArt, isGentleArt } from '@/components/Artwork'
 import { dailyInsight, weekIndex } from './recommend'
 import { FIRST_WEEK, weekInfo, type PregnancyWeek } from './weeks'
-import { gentleNotePrompts, lullabies, notePrompts } from './prompts'
+import { gentleNotePrompts, lullabies, noteLink, notePrompts } from './prompts'
 
 export type MomentKind = 'week' | 'story' | 'learn' | 'calm' | 'together' | 'sing' | 'note' | 'lookback'
 
@@ -135,10 +135,6 @@ function pickFresh(list: PublishedItem[], completed: ReadonlySet<string>, now: D
 
 const linkFor = (item: PublishedItem) =>
   item.kind === 'education' ? `/learn/${item.slug}` : `/activities/${item.slug}`
-
-export function noteLink(prompt: string) {
-  return `/memories/new?title=${encodeURIComponent('A little note')}&prompt=${encodeURIComponent(prompt)}`
-}
 
 type Draft = Omit<DailyMoment, 'eyebrow' | 'kind'> & { label: string }
 

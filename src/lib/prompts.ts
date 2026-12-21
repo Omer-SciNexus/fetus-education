@@ -41,6 +41,16 @@ export function dailyPrompt(now: Date = new Date()): string {
   return talkPrompts[day % talkPrompts.length]
 }
 
+/** Opens a new voice memory with the prompt shown, ready to record. */
+export function recordPromptLink(prompt: string) {
+  return `/memories/new?kind=voice&title=${encodeURIComponent('A little conversation')}&prompt=${encodeURIComponent(prompt)}`
+}
+
+/** Opens a new written memory with the prompt shown. */
+export function noteLink(prompt: string) {
+  return `/memories/new?title=${encodeURIComponent('A little note')}&prompt=${encodeURIComponent(prompt)}`
+}
+
 /** Saturday's memory prompts on Today: a short written note. */
 export const notePrompts = [
   'Write down one thing you would like to remember about this week.',

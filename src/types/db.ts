@@ -17,6 +17,9 @@ export type AdminRole = 'editor' | 'reviewer' | 'publisher' | 'operator'
 export type Visibility = 'private' | 'shared'
 
 export interface Preferences {
+  /** Up to two family paths. Read through pathsOf() (src/lib/paths.ts), which also understands `categories`. */
+  paths?: FamilyPath[]
+  /** Interests from before family paths existed; still read as a fallback. */
   categories?: Category[]
   use_mode?: 'solo' | 'shared'
 }
