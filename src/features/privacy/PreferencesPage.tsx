@@ -1,23 +1,17 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useAuth, useMember } from '@/lib/auth'
 import { updatePregnancy, updateProfile } from '@/lib/api'
 import { buildReminderIcs, type Weekday } from '@/lib/calendar'
 import { errorMessage } from '@/lib/errors'
-import { categoryLabels, downloadBlob, formatDate } from '@/lib/format'
+import { downloadBlob, formatDate } from '@/lib/format'
+import { pathsOf } from '@/lib/paths'
 import { dueDateFromLmp, estimateStage, isPlausibleDueDate, stageLabels, toDateOnly, todayUtc } from '@/lib/stage'
 import { Button, Card, ChoiceChip, Field, Notice, PageHeader, Segmented, TextInput } from '@/components/ui'
-import { Icon, type IconName } from '@/components/Icon'
-import type { Category, Stage } from '@/types/db'
+import { Icon } from '@/components/Icon'
+import { PathPicker } from '@/components/PathPicker'
+import type { FamilyPath, Stage } from '@/types/db'
 
-const prefCategories: { key: Category; icon: IconName }[] = [
-  { key: 'story', icon: 'book' },
-  { key: 'calm', icon: 'leaf' },
-  { key: 'family', icon: 'people' },
-  { key: 'voice', icon: 'mic' },
-  { key: 'music', icon: 'music' },
-  { key: 'reflect', icon: 'pen' },
-]
 const weekdays: { key: Weekday; label: string }[] = [
   { key: 'MO', label: 'Mon' }, { key: 'TU', label: 'Tue' }, { key: 'WE', label: 'Wed' }, { key: 'TH', label: 'Thu' },
   { key: 'FR', label: 'Fri' }, { key: 'SA', label: 'Sat' }, { key: 'SU', label: 'Sun' },
@@ -27,9 +21,15 @@ export default function PreferencesPage() {
   const { ctx, userId } = useMember()
   const { refresh } = useAuth()
   const isOwner = ctx.membership?.role === 'owner'
+  const { hash } = useLocation()
+
+  // Links can point at #paths or #reminder (Your space does), and in-app navigation doesn't scroll.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
 
   const [name, setName] = useState(ctx.profile.display_name ?? '')
-  const [cats, setCats] = useState<Category[]>(ctx.profile.preferences.categories ?? [])
+  const [paths, setPaths] = useState<FamilyPath[]>(pathsOf(ctx.profile.preferences))
   const [mode, setMode] = useState<'solo' | 'shared'>(ctx.profile.preferences.use_mode ?? 'solo')
   const [stage, setStage] = useState<Stage | ''>(ctx.pregnancy?.stage ?? '')
   const [dueDate, setDueDate] = useState(ctx.pregnancy?.due_date ?? '')
@@ -87,19 +87,13 @@ export default function PreferencesPage() {
         <Field label="Display name" hint="Shown to your family partner.">
           {(p) => <TextInput {...p} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />}
         </Field>
-        <fieldset>
-          <legend className="font-semibold">What you enjoy</legend>
-          <div className="chip-row mt-3">
-            {prefCategories.map((c) => (
-              <ChoiceChip
-                key={c.key}
-                icon={c.icon}
-                checked={cats.includes(c.key)}
-                onChange={(on) => setCats((cur) => (on ? [...cur, c.key] : cur.filter((x) => x !== c.key)))}
-                label={categoryLabels[c.key]}
-              />
-            ))}
-          </div>
+        <fieldset id="paths">
+          <legend className="font-semibold">Your family paths</legend>
+          <p className="mb-3 text-sm text-ink-soft">
+            What you would love to share with your little one. On Tuesdays, Thursdays and Saturdays, Today leans
+            towards your paths.
+          </p>
+          <PathPicker value={paths} onChange={setPaths} paused={ctx.profile.content_paused} />
         </fieldset>
         <fieldset>
           <legend className="font-semibold">Default instructions</legend>
@@ -118,7 +112,7 @@ export default function PreferencesPage() {
         <Button
           loading={busy === 'profile'}
           onClick={() =>
-            run('profile', () => updateProfile(userId, { display_name: name.trim() || null, preferences: { categories: cats, use_mode: mode } }), 'Preferences saved.')
+            run('profile', () => updateProfile(userId, { display_name: name.trim() || null, preferences: { paths, use_mode: mode } }), 'Preferences saved.')
           }
         >
           Save preferences
