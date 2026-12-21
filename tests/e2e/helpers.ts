@@ -33,7 +33,11 @@ export async function completeOnboarding(page: Page, name: string) {
   await page.getByLabel('What should we call you?').fill(name)
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Welcome')
-  // Owners get an optional pregnancy-stage step; partners go straight to the agreement.
+  // Everyone gets the optional family-paths step.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('What would you love to share?')
+  await page.getByRole('button', { name: 'Skip for now' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('What would you love to share?')
+  // Owners then get an optional pregnancy-stage step; partners go straight to the agreement.
   const skip = page.getByRole('button', { name: 'Skip for now' })
   if (await skip.count()) await skip.click()
   await page.getByText('I have read the privacy notice and pilot terms').click()

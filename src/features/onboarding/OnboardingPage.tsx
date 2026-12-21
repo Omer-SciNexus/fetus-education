@@ -6,12 +6,10 @@ import { errorMessage } from '@/lib/errors'
 import { peekInviteToken } from '@/lib/navigation'
 import { isPlausibleDueDate, stageLabels, estimateStage } from '@/lib/stage'
 import { config } from '@/lib/supabase'
-import { categoryLabels } from '@/lib/format'
 import {
   Button,
   ButtonLink,
   Choice,
-  ChoiceChip,
   ErrorState,
   Field,
   LoadingState,
@@ -21,21 +19,19 @@ import {
   TextInput,
 } from '@/components/ui'
 import { Artwork } from '@/components/Artwork'
-import { Icon, type IconName } from '@/components/Icon'
-import type { Category, Stage } from '@/types/db'
+import { Icon } from '@/components/Icon'
+import { PathPicker } from '@/components/PathPicker'
+import type { FamilyPath, Stage } from '@/types/db'
 
 type StageChoice = Stage | 'due_date' | 'skip'
-type StepKey = 'about' | 'journey' | 'agree'
-const prefCategories: { key: Category; icon: IconName }[] = [
-  { key: 'story', icon: 'book' },
-  { key: 'calm', icon: 'leaf' },
-  { key: 'family', icon: 'people' },
-  { key: 'voice', icon: 'mic' },
-  { key: 'music', icon: 'music' },
-  { key: 'reflect', icon: 'pen' },
-]
+type StepKey = 'about' | 'paths' | 'journey' | 'agree'
 
-const stepArt: Record<StepKey, string> = { about: 'onboard-about', journey: 'onboard-journey', agree: 'onboard-agree' }
+const stepArt: Record<StepKey, string> = {
+  about: 'onboard-about',
+  paths: 'shared-moment',
+  journey: 'onboard-journey',
+  agree: 'onboard-agree',
+}
 
 export default function OnboardingPage() {
   const { ctx, ctxLoading, ctxError, refresh, signOut, session } = useAuth()
@@ -44,7 +40,7 @@ export default function OnboardingPage() {
   const [name, setName] = useState('')
   const [stageChoice, setStageChoice] = useState<StageChoice>('skip')
   const [dueDate, setDueDate] = useState('')
-  const [cats, setCats] = useState<Category[]>([])
+  const [paths, setPaths] = useState<FamilyPath[]>([])
   const [mode, setMode] = useState<'solo' | 'shared'>('solo')
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -93,7 +89,8 @@ export default function OnboardingPage() {
   }
 
   const isOwner = !ctx.membership || ctx.membership.role === 'owner'
-  const steps: StepKey[] = isOwner ? ['about', 'journey', 'agree'] : ['about', 'agree']
+  // Each member chooses their own paths, so partners get that step too.
+  const steps: StepKey[] = isOwner ? ['about', 'paths', 'journey', 'agree'] : ['about', 'paths', 'agree']
   const step = steps[Math.min(index, steps.length - 1)]
   const last = index >= steps.length - 1
   const dueDateError =
@@ -130,7 +127,7 @@ export default function OnboardingPage() {
       await completeOnboarding({
         displayName: name,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? '',
-        preferences: { categories: cats, use_mode: isOwner ? mode : 'shared' },
+        preferences: { paths, use_mode: isOwner ? mode : 'shared' },
         stage: isOwner && stageChoice !== 'skip' && stageChoice !== 'due_date' ? stageChoice : null,
         dueDate: isOwner && stageChoice === 'due_date' && dueDate ? dueDate : null,
         policyVersion: config.policyVersion,
@@ -147,6 +144,10 @@ export default function OnboardingPage() {
     about: [
       isOwner ? 'Welcome to Little Bloom' : 'Welcome, partner',
       'Make this space yours. Choose what feels right; you can change this later.',
+    ],
+    paths: [
+      'What would you love to share?',
+      'Your days will lean towards what you choose, with a little of everything else too.',
     ],
     journey: ['A little about your journey', 'Optional, and only used to choose suitable content.'],
     agree: ['Before you begin', 'A quick word about privacy and what Little Bloom is for.'],
@@ -207,23 +208,14 @@ export default function OnboardingPage() {
                 </div>
               </fieldset>
             )}
-            <fieldset className="onboard-section">
-              <legend>I'm also interested in</legend>
-              <div className="chip-row">
-                {prefCategories.map((c) => (
-                  <ChoiceChip
-                    key={c.key}
-                    icon={c.icon}
-                    checked={cats.includes(c.key)}
-                    onChange={(on) =>
-                      setCats((cur) => (on ? [...cur, c.key] : cur.filter((x) => x !== c.key)))
-                    }
-                    label={categoryLabels[c.key]}
-                  />
-                ))}
-              </div>
-            </fieldset>
           </div>
+        )}
+
+        {step === 'paths' && (
+          <fieldset className="onboard-section">
+            <legend>Family paths (optional)</legend>
+            <PathPicker value={paths} onChange={setPaths} />
+          </fieldset>
         )}
 
         {step === 'journey' && (
@@ -312,13 +304,17 @@ export default function OnboardingPage() {
           <Button type="submit" full loading={busy}>
             Continue <Icon name="arrow" size={18} />
           </Button>
-          {step === 'journey' ? (
+          {step === 'journey' || step === 'paths' ? (
             <button
               type="button"
               className="onboard-skip"
               onClick={() => {
-                setStageChoice('skip')
-                setDueDate('')
+                if (step === 'paths') {
+                  setPaths([])
+                } else {
+                  setStageChoice('skip')
+                  setDueDate('')
+                }
                 next()
               }}
             >

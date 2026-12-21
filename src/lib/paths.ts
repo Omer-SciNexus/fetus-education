@@ -175,6 +175,21 @@ export function isFamilyPath(value: unknown): value is FamilyPath {
   return list.some((p) => p.key === value)
 }
 
+/** Illustrations with no bump, baby or baby items (isGentleArt), shown while pregnancy content is paused. */
+const pausedArt: Record<FamilyPath, string> = {
+  music: 'evening',
+  stories: 'story-garden',
+  languages: 'voice-memory',
+  calm: 'a-calm-place',
+  nature: 'special-place',
+  family: 'a-routine-to-keep',
+}
+
+/** The path's illustration, or a gentle one while pregnancy content is paused. */
+export function pathArt(path: FamilyPath, paused = false): string {
+  return paused ? pausedArt[path] : pathInfo[path].art
+}
+
 /** Interests chosen before family paths existed, mapped to the nearest path. */
 const fromCategory: Partial<Record<Category, FamilyPath>> = {
   music: 'music',

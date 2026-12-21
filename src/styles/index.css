@@ -383,6 +383,19 @@
 .lb-choice.with-art {
   min-height: 86px;
 }
+.lb-choice.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.lb-choice.disabled:hover {
+  border-color: #dcd8cd;
+}
+/* Family paths chooser: one column on the onboarding step, two where there is room. */
+.path-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
 .choice-art {
   width: 64px;
   height: 64px;

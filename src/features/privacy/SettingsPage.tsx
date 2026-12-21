@@ -57,7 +57,7 @@ export default function SettingsPage() {
             icon="leaf"
             tone="peach"
             title={isOwner ? 'Pregnancy preferences' : 'Your preferences'}
-            description="Choose what feels right for you."
+            description="Your family paths, and what feels right for you."
             to="/settings/preferences"
           />
           <MenuRow
